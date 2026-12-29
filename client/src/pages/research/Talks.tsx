@@ -1,3 +1,155 @@
+import { type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { FileText } from "lucide-react";
+
+// CHANGED (29 Dec 2026): one list grouped by year, newest first, in the new site style.
+// To add a talk: add an entry to TALKS. Leave `title` empty until it is known;
+// the conference name is then shown as the heading instead.
+type TalkType = "Invited talk" | "Contributed talk" | "Poster" | "Symposium talk";
+type Talk = {
+  date: string; // ISO date of the first day, used for sorting
+  when: string; // as displayed
+  title?: string;
+  event: string;
+  place: string;
+  type: TalkType;
+  paper?: { label: string; href: string };
+};
+
+const MVGGE = { label: "Paper", href: "https://doi.org/10.1002/sim.70253" };
+const GETAP = { label: "Preprint", href: "https://doi.org/10.64898/2026.02.24.707798" };
+
+const TALKS: Talk[] = [
+  {
+    date: "2026-06-13",
+    when: "June 13–16",
+    event: "European Society of Human Genetics (ESHG) Conference 2026",
+    place: "Gothenburg, Sweden",
+    type: "Poster",
+  },
+  {
+    date: "2026-05-18",
+    when: "May 18–20",
+    event: "STATGEN 2026: Conference on Statistics in Genomics and Genetics",
+    place: "Emory University, Atlanta, USA",
+    type: "Invited talk",
+  },
+  {
+    date: "2026-01-31",
+    when: "January 31",
+    title: "A p-Value Aggregation Approach to Robust Gene–Environment Interaction Testing",
+    event: "Collaborative Research Symposium on Mathematics",
+    place: "IIT Hyderabad, India",
+    type: "Symposium talk",
+    paper: GETAP,
+  },
+  {
+    date: "2024-12-27",
+    when: "December 27–31",
+    title: "A Multivariate Approach to Joint Testing of Main Genetic and Gene–Environment Interaction Effects",
+    event: "Annual Conference of the International Indian Statistical Association (IISA 2024)",
+    place: "Cochin University of Science and Technology, Kochi, India",
+    type: "Contributed talk",
+    paper: MVGGE,
+  },
+  {
+    date: "2024-02-12",
+    when: "February 12–14",
+    title: "A Multivariate Approach to Joint Testing of Main Genetic and Gene–Environment Interaction Effects",
+    event: "National Conference on Recent Developments in Mathematical Sciences (NCRDMS 2024)",
+    place: "University of Hyderabad, India",
+    type: "Contributed talk",
+    paper: MVGGE,
+  },
+];
+
+const TYPE_STYLE: Record<TalkType, string> = {
+  "Invited talk": "bg-[#003366] text-white dark:bg-sky-400/20 dark:text-sky-200",
+  "Contributed talk": "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
+  "Symposium talk": "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
+  Poster: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
+};
+
+function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      initial={reduce ? false : { opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.5, delay, ease: [0.2, 0.7, 0.2, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export default function Talks() {
+  const sorted = [...TALKS].sort((a, b) => b.date.localeCompare(a.date));
+  const years = Array.from(new Set(sorted.map((t) => t.date.slice(0, 4))));
+
+  return (
+    <div className="min-h-screen bg-white dark:bg-gray-900 py-16 md:py-20">
+      <div className="max-w-4xl mx-auto px-6">
+        <Reveal>
+          <h1 className="font-display text-4xl md:text-5xl font-semibold tracking-tight text-gray-900 dark:text-gray-50">
+            Talks
+          </h1>
+        </Reveal>
+
+        {years.map((year) => (
+          <section key={year} className="mt-12">
+            <Reveal>
+              <h2 className="font-display text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-2 flex items-center gap-4">
+                {year}
+                <span className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+              </h2>
+            </Reveal>
+            <ul>
+              {sorted
+                .filter((t) => t.date.startsWith(year))
+                .map((t, i) => (
+                  <li key={t.date + t.event}>
+                    <Reveal delay={i * 0.04}>
+                      <div className="grid sm:grid-cols-[8.5rem_minmax(0,1fr)] gap-x-6 gap-y-1 rounded-xl px-3 -mx-3 py-5 border-b border-gray-100 dark:border-gray-800 transition-colors hover:bg-[#003366]/[0.03] dark:hover:bg-sky-400/[0.04]">
+                        <div className="text-sm text-gray-400 dark:text-gray-500 sm:pt-1">{t.when}</div>
+                        <div>
+                          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                            <h3 className="font-display text-lg font-semibold leading-snug text-gray-900 dark:text-gray-100 flex-1 min-w-[14rem]">
+                              {t.title ?? t.event}
+                            </h3>
+                            <span className={"shrink-0 rounded-full px-2.5 py-0.5 text-[0.7rem] font-semibold " + TYPE_STYLE[t.type]}>
+                              {t.type}
+                            </span>
+                          </div>
+                          <p className="mt-1.5 text-sm text-gray-600 dark:text-gray-400">
+                            {t.title ? `${t.event} · ${t.place}` : t.place}
+                          </p>
+                          {t.paper && (
+                            <a
+                              href={t.paper.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-gray-200 dark:border-gray-700 px-3 py-1 text-xs font-medium text-gray-700 dark:text-gray-300 transition-colors hover:border-[#003366]/40 hover:text-[#003366] dark:hover:border-sky-400/40 dark:hover:text-sky-300"
+                            >
+                              <FileText className="h-3.5 w-3.5" />
+                              {t.paper.label}
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </Reveal>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ===== PREVIOUS VERSION (before 29 Dec 2026 redesign), kept for reference =====
 // import { Calendar, MapPin, Users, ExternalLink } from "lucide-react";
 
 // export default function Talks() {
@@ -240,188 +392,189 @@
 // }
 
 
-import { Calendar, MapPin, Users } from "lucide-react";
 
-export default function Talks() {
-  return (
-    /* CHANGED: Added dark:bg-gray-900 */
-    <div className="min-h-screen bg-white dark:bg-gray-900 py-16">
-      <div className="max-w-4xl mx-auto px-6">
-        {/* Header */}
-        <div className="text-center mb-16">
-          {/* CHANGED: Added dark:text-gray-100 */}
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100 mb-6">
-            Talks & Presentations
-          </h1>
-          {/* CHANGED: Added dark:text-gray-400 */}
-          <p className="text-xl text-academic-gray dark:text-gray-400">
-            Conference presentations, seminars, and invited talks
-          </p>
-        </div>
-
-        {/* Talks Section */}
-        <section className="space-y-10">
-          {/* Talk 1 */}
-          {/* CHANGED: Added dark:bg-gray-800 */}
-          <div className="bg-academic-light dark:bg-gray-800 border-l-4 border-academic-blue p-6 rounded-r-lg">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-3">
-              {/* CHANGED: Added dark:text-gray-100 */}
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-                A Multivariate Approach to Joint Testing of Main Genetic and
-                Gene–Environment Interaction Effects
-              </h3>
-              <span className="px-4 py-1 bg-academic-blue text-white text-sm rounded-full self-start">
-                Conference
-              </span>
-            </div>
-
-            {/* CHANGED: Added dark:text-gray-300 */}
-            <div className="space-y-2 text-gray-600 dark:text-gray-300">
-              <div className="flex items-center">
-                <Calendar className="w-4 h-4 mr-2 text-academic-blue" />
-                <span>December 27–31, 2024</span>
-              </div>
-              <div className="flex items-center">
-                <MapPin className="w-4 h-4 mr-2 text-academic-blue" />
-                <span>
-                  Annual Conference of the International Indian Statistical
-                  Association (IISA 2024), Cochin University of Science and
-                  Technology
-                </span>
-              </div>
-            </div>
-
-            <p className="text-gray-600 dark:text-gray-300 mt-4">
-              Contributed talk presenting a multivariate statistical framework
-              for jointly testing genetic main effects and gene–environment
-              interactions across correlated phenotypes, with applications to
-              complex traits.
-            </p>
-          </div>
-
-          {/* Talk 2 */}
-          {/* CHANGED: Added dark:border-gray-600 */}
-          <div className="border-l-4 border-gray-300 dark:border-gray-600 pl-6 py-4">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-3">
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-                A Multivariate Approach to Joint Testing of Main Genetic and
-                Gene–Environment Interaction Effects
-              </h3>
-              <span className="px-3 py-1 bg-yellow-100 text-yellow-700 text-sm rounded-full self-start">
-                Conference
-              </span>
-            </div>
-
-            <div className="space-y-2 text-gray-600 dark:text-gray-300 mb-3">
-              <div className="flex items-center">
-                <Calendar className="w-4 h-4 mr-2 text-academic-blue" />
-                <span>February 12–14, 2024</span>
-              </div>
-              <div className="flex items-center">
-                <MapPin className="w-4 h-4 mr-2 text-academic-blue" />
-                <span>
-                  National Conference on Recent Developments in Mathematical
-                  Sciences (NCRDMS 2024), University of Hyderabad
-                </span>
-              </div>
-            </div>
-
-            <p className="text-gray-600 dark:text-gray-300">
-              Oral presentation focusing on multivariate inference for joint
-              testing of genetic and gene–environment interaction effects,
-              highlighting methodological advantages over univariate
-              approaches.
-            </p>
-          </div>
-
-          {/* Talk 3 */}
-          <div className="border-l-4 border-gray-300 dark:border-gray-600 pl-6 py-4">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-3">
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-                A p-Value Aggregation Approach to Robust Gene–Environment
-                Interaction Testing
-              </h3>
-              <span className="px-3 py-1 bg-green-100 text-green-700 text-sm rounded-full self-start">
-                Symposium
-              </span>
-            </div>
-
-            <div className="space-y-2 text-gray-600 dark:text-gray-300 mb-3">
-              <div className="flex items-center">
-                <Calendar className="w-4 h-4 mr-2 text-academic-blue" />
-                <span>January 31, 2026</span>
-              </div>
-              <div className="flex items-center">
-                <MapPin className="w-4 h-4 mr-2 text-academic-blue" />
-                <span>
-                  Collaborative Research Symposium on Mathematics, IIT Hyderabad
-                </span>
-              </div>
-            </div>
-
-            <p className="text-gray-600 dark:text-gray-300">
-              Presented a robust p-value aggregation framework for testing
-              gene–environment interactions, emphasizing stability, power, and
-              applicability to large-scale genetic studies.
-            </p>
-          </div>
-        </section>
-
-        {/* Speaking Topics */}
-        {/* CHANGED: Added dark:bg-gray-800 */}
-        <section className="mt-16 bg-academic-light dark:bg-gray-800 rounded-xl p-8">
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-6">
-            Speaking Topics
-          </h2>
-          <p className="text-gray-600 dark:text-gray-300 mb-6">
-            I am available to give seminars and conference talks on the following
-            topics:
-          </p>
-
-          <div className="grid md:grid-cols-2 gap-4">
-            {/* CHANGED: Added dark:bg-gray-700 to all topic cards */}
-            <div className="bg-white dark:bg-gray-700 p-4 rounded-lg">
-              <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                Statistical Genetics
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300 text-sm">
-                Genetic association studies, polygenic models, and inference for
-                complex traits
-              </p>
-            </div>
-
-            <div className="bg-white dark:bg-gray-700 p-4 rounded-lg">
-              <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                Gene–Environment Interactions
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300 text-sm">
-                Methodology for detecting and testing G×E effects in GWAS and
-                biobank-scale data
-              </p>
-            </div>
-
-            <div className="bg-white dark:bg-gray-700 p-4 rounded-lg">
-              <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                Multivariate Methods
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300 text-sm">
-                Joint testing, correlated phenotypes, and multivariate
-                hypothesis testing
-              </p>
-            </div>
-
-            <div className="bg-white dark:bg-gray-700 p-4 rounded-lg">
-              <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                GWAS & TWAS Methodology
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300 text-sm">
-                Genome-wide and transcriptome-wide association studies, power,
-                and modeling challenges
-              </p>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
-  );
-}
+// import { Calendar, MapPin, Users } from "lucide-react";
+//
+// export default function Talks() {
+//   return (
+//     /* CHANGED: Added dark:bg-gray-900 */
+//     <div className="min-h-screen bg-white dark:bg-gray-900 py-16">
+//       <div className="max-w-4xl mx-auto px-6">
+//         {/* Header */}
+//         <div className="text-center mb-16">
+//           {/* CHANGED: Added dark:text-gray-100 */}
+//           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100 mb-6">
+//             Talks & Presentations
+//           </h1>
+//           {/* CHANGED: Added dark:text-gray-400 */}
+//           <p className="text-xl text-academic-gray dark:text-gray-400">
+//             Conference presentations, seminars, and invited talks
+//           </p>
+//         </div>
+//
+//         {/* Talks Section */}
+//         <section className="space-y-10">
+//           {/* Talk 1 */}
+//           {/* CHANGED: Added dark:bg-gray-800 */}
+//           <div className="bg-academic-light dark:bg-gray-800 border-l-4 border-academic-blue p-6 rounded-r-lg">
+//             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-3">
+//               {/* CHANGED: Added dark:text-gray-100 */}
+//               <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+//                 A Multivariate Approach to Joint Testing of Main Genetic and
+//                 Gene–Environment Interaction Effects
+//               </h3>
+//               <span className="px-4 py-1 bg-academic-blue text-white text-sm rounded-full self-start">
+//                 Conference
+//               </span>
+//             </div>
+//
+//             {/* CHANGED: Added dark:text-gray-300 */}
+//             <div className="space-y-2 text-gray-600 dark:text-gray-300">
+//               <div className="flex items-center">
+//                 <Calendar className="w-4 h-4 mr-2 text-academic-blue" />
+//                 <span>December 27–31, 2024</span>
+//               </div>
+//               <div className="flex items-center">
+//                 <MapPin className="w-4 h-4 mr-2 text-academic-blue" />
+//                 <span>
+//                   Annual Conference of the International Indian Statistical
+//                   Association (IISA 2024), Cochin University of Science and
+//                   Technology
+//                 </span>
+//               </div>
+//             </div>
+//
+//             <p className="text-gray-600 dark:text-gray-300 mt-4">
+//               Contributed talk presenting a multivariate statistical framework
+//               for jointly testing genetic main effects and gene–environment
+//               interactions across correlated phenotypes, with applications to
+//               complex traits.
+//             </p>
+//           </div>
+//
+//           {/* Talk 2 */}
+//           {/* CHANGED: Added dark:border-gray-600 */}
+//           <div className="border-l-4 border-gray-300 dark:border-gray-600 pl-6 py-4">
+//             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-3">
+//               <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+//                 A Multivariate Approach to Joint Testing of Main Genetic and
+//                 Gene–Environment Interaction Effects
+//               </h3>
+//               <span className="px-3 py-1 bg-yellow-100 text-yellow-700 text-sm rounded-full self-start">
+//                 Conference
+//               </span>
+//             </div>
+//
+//             <div className="space-y-2 text-gray-600 dark:text-gray-300 mb-3">
+//               <div className="flex items-center">
+//                 <Calendar className="w-4 h-4 mr-2 text-academic-blue" />
+//                 <span>February 12–14, 2024</span>
+//               </div>
+//               <div className="flex items-center">
+//                 <MapPin className="w-4 h-4 mr-2 text-academic-blue" />
+//                 <span>
+//                   National Conference on Recent Developments in Mathematical
+//                   Sciences (NCRDMS 2024), University of Hyderabad
+//                 </span>
+//               </div>
+//             </div>
+//
+//             <p className="text-gray-600 dark:text-gray-300">
+//               Oral presentation focusing on multivariate inference for joint
+//               testing of genetic and gene–environment interaction effects,
+//               highlighting methodological advantages over univariate
+//               approaches.
+//             </p>
+//           </div>
+//
+//           {/* Talk 3 */}
+//           <div className="border-l-4 border-gray-300 dark:border-gray-600 pl-6 py-4">
+//             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-3">
+//               <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+//                 A p-Value Aggregation Approach to Robust Gene–Environment
+//                 Interaction Testing
+//               </h3>
+//               <span className="px-3 py-1 bg-green-100 text-green-700 text-sm rounded-full self-start">
+//                 Symposium
+//               </span>
+//             </div>
+//
+//             <div className="space-y-2 text-gray-600 dark:text-gray-300 mb-3">
+//               <div className="flex items-center">
+//                 <Calendar className="w-4 h-4 mr-2 text-academic-blue" />
+//                 <span>January 31, 2026</span>
+//               </div>
+//               <div className="flex items-center">
+//                 <MapPin className="w-4 h-4 mr-2 text-academic-blue" />
+//                 <span>
+//                   Collaborative Research Symposium on Mathematics, IIT Hyderabad
+//                 </span>
+//               </div>
+//             </div>
+//
+//             <p className="text-gray-600 dark:text-gray-300">
+//               Presented a robust p-value aggregation framework for testing
+//               gene–environment interactions, emphasizing stability, power, and
+//               applicability to large-scale genetic studies.
+//             </p>
+//           </div>
+//         </section>
+//
+//         {/* Speaking Topics */}
+//         {/* CHANGED: Added dark:bg-gray-800 */}
+//         <section className="mt-16 bg-academic-light dark:bg-gray-800 rounded-xl p-8">
+//           <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-6">
+//             Speaking Topics
+//           </h2>
+//           <p className="text-gray-600 dark:text-gray-300 mb-6">
+//             I am available to give seminars and conference talks on the following
+//             topics:
+//           </p>
+//
+//           <div className="grid md:grid-cols-2 gap-4">
+//             {/* CHANGED: Added dark:bg-gray-700 to all topic cards */}
+//             <div className="bg-white dark:bg-gray-700 p-4 rounded-lg">
+//               <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
+//                 Statistical Genetics
+//               </h3>
+//               <p className="text-gray-600 dark:text-gray-300 text-sm">
+//                 Genetic association studies, polygenic models, and inference for
+//                 complex traits
+//               </p>
+//             </div>
+//
+//             <div className="bg-white dark:bg-gray-700 p-4 rounded-lg">
+//               <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
+//                 Gene–Environment Interactions
+//               </h3>
+//               <p className="text-gray-600 dark:text-gray-300 text-sm">
+//                 Methodology for detecting and testing G×E effects in GWAS and
+//                 biobank-scale data
+//               </p>
+//             </div>
+//
+//             <div className="bg-white dark:bg-gray-700 p-4 rounded-lg">
+//               <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
+//                 Multivariate Methods
+//               </h3>
+//               <p className="text-gray-600 dark:text-gray-300 text-sm">
+//                 Joint testing, correlated phenotypes, and multivariate
+//                 hypothesis testing
+//               </p>
+//             </div>
+//
+//             <div className="bg-white dark:bg-gray-700 p-4 rounded-lg">
+//               <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
+//                 GWAS & TWAS Methodology
+//               </h3>
+//               <p className="text-gray-600 dark:text-gray-300 text-sm">
+//                 Genome-wide and transcriptome-wide association studies, power,
+//                 and modeling challenges
+//               </p>
+//             </div>
+//           </div>
+//         </section>
+//       </div>
+//     </div>
+//   );
+// }
