@@ -14,7 +14,7 @@ export default function Publications() {
           </h1>
           {/* CHANGED: Added dark:text-gray-400 */}
           <p className="text-xl text-academic-gray dark:text-gray-400">
-            Peer-reviewed journal articles & preprints
+            Journal articles, preprints and manuscripts
           </p>
         </div>
 
@@ -50,12 +50,13 @@ export default function Publications() {
 
             {/* CHANGED: Added dark:text-gray-300 */}
             <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
-              This paper proposes a unified multivariate framework for joint
-              testing of main genetic effects and gene–environment interactions
-              across multiple correlated phenotypes. The proposed approach
-              improves power and interpretability in large-scale genetic studies,
-              particularly in settings involving complex traits and
-              gene–environment interplay.
+              {/* CHANGED (29 Dec 2026): description aligned with CV wording */}
+              A framework for jointly testing genetic main effects and G×E interaction
+              effects across multiple correlated phenotypes, using general linear
+              hypothesis testing, GEE and seemingly unrelated regressions. Applied to
+              UK Biobank lipid traits with sleep-related exposures, it identified loci
+              not detected by single-phenotype or marginal tests. Implemented in the
+              R package MvGGE.
             </p>
 
             {/* Links */}
@@ -85,17 +86,19 @@ export default function Publications() {
           {/* Preprint - GETAP */}
           <div className="bg-yellow-50 dark:bg-yellow-900/10 border-l-4 border-yellow-400 dark:border-yellow-600 p-8 rounded-r-lg">
 
+            {/* CHANGED (29 Dec 2026): title and full author list corrected to match the preprint / CV */}
             <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
-              GETAP: A Gene-Environment Testing Framework Using P-value Aggregation
-              Across Genetic Models
+              Testing for Gene–Environment (G×E) Interaction Using P-value Aggregation
+              Identifies Many G×E Loci
             </h2>
 
             <p className="text-academic-gray dark:text-gray-400 mb-2">
-              <span className="font-medium">Saurabh Mishra</span>, Arunabha Majumdar
+              <span className="font-medium">Saurabh Mishra</span>, R. R. Patra, A. S. Reddy,
+              Abhijit Mandal, Arunabha Majumdar
             </p>
 
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
-              <em>bioRxiv preprint</em>
+              <em>bioRxiv (2026), under review</em>
             </p>
 
             {/* Preprint badge */}
@@ -104,23 +107,17 @@ export default function Publications() {
             </span>
 
             <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
-              Gene-environment (GxE) interaction studies often have limited power because the
-              true genetic mode of inheritance is unknown and may vary across variants. We
-              developed GETAP, a GxE testing framework that combines evidence from additive,
-              dominant, and recessive genetic models using p-value aggregation. Through
-              simulations and analyses of multiple phenotype-environment combinations in the
-              UK Biobank, GETAP demonstrated robust power across different genetic
-              architectures while maintaining appropriate type I error control. The method
-              identified additional GxE loci in real-data applications and provides a
-              practical strategy for genome-wide GxE analysis. This article is intended for
-              researchers in statistical genetics, genetic epidemiology, and biobank-based
-              genetic studies.
+              GETAP is a genome-wide G×E test that combines tests under additive, dominant
+              and recessive genetic models by Cauchy p-value aggregation, so that power is
+              retained when the true genetic model is not additive. In UK Biobank, GETAP
+              identified 82 independent G×E loci for HbA1c with cumulative smoking exposure
+              at 5% FDR, compared with 24 loci for the standard additive-model test.
             </p>
 
             {/* Links */}
             <div className="flex flex-wrap gap-6 text-sm">
               <a
-                href="https://www.biorxiv.org/content/10.64898/2026.02.24.707798v1"
+                href="https://doi.org/10.64898/2026.02.24.707798"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center text-academic-blue hover:text-blue-700 transition-colors duration-200"
@@ -129,6 +126,28 @@ export default function Publications() {
                 bioRxiv
               </a>
             </div>
+          </div>
+
+          {/* ADDED (29 Dec 2026): vQTL manuscript (under revision, from CV) */}
+          <div className="bg-yellow-50 dark:bg-yellow-900/10 border-l-4 border-yellow-400 dark:border-yellow-600 p-8 rounded-r-lg">
+
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+              Variance Quantitative Trait Loci in Human Genetics: A Framework for
+              Gene–Environment Interaction and Phenotypic Plasticity
+            </h2>
+
+            <p className="text-academic-gray dark:text-gray-400 mb-2">
+              <span className="font-medium">Saurabh Mishra</span>, Arunabha Majumdar
+            </p>
+
+            <span className="inline-block px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300 text-xs rounded-full mb-4">
+              Under revision
+            </span>
+
+            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+              A framework paper on variance QTLs (vQTLs) in human genetics, relating them to
+              G×E interaction and phenotypic plasticity.
+            </p>
           </div>
 
         </section>
