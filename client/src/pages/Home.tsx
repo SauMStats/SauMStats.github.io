@@ -1,233 +1,324 @@
+// REDESIGNED (29 Dec 2026, branch home-redesign): readable, job-market home page.
+// The previous version is on the `main` branch (and tag backup-before-redesign).
+
 import { Link } from "wouter";
-import { Download, Mail, Lightbulb, Heart, Cloud, ArrowRight } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Mail, FileText, ArrowRight, ExternalLink } from "lucide-react";
+import { SiGooglescholar, SiOrcid, SiGithub, SiLinkedin } from "react-icons/si";
+import type { ReactNode } from "react";
+import ManhattanHero from "@/components/ManhattanHero";
+
+// ---------- Content (edit here) ----------
+const CV_URL =
+  "https://drive.google.com/file/d/1t7nO_QstDtx6oqECeS6pbrfT-PowkZOY/view?usp=sharing";
+const EMAIL = "saurabh.iith.stats@gmail.com";
+
+const PROFILES = [
+  { label: "Google Scholar", href: "https://scholar.google.com/citations?user=QgB8MKAAAAAJ&hl=en", Icon: SiGooglescholar },
+  { label: "ORCID", href: "https://orcid.org/0009-0001-3832-4305", Icon: SiOrcid },
+  { label: "GitHub", href: "https://github.com/SauMStats", Icon: SiGithub },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/saurabh-mishra-814970240/", Icon: SiLinkedin },
+];
+
+const THEMES = [
+  {
+    n: "01",
+    title: "Multi-phenotype G×E",
+    text: "Joint tests of genetic main and G×E effects across correlated traits, implemented in the R package MvGGE.",
+  },
+  {
+    n: "02",
+    title: "Robust G×E testing",
+    text: "GETAP combines additive, dominant and recessive tests by p-value aggregation, keeping power when the genetic model is unknown.",
+  },
+  {
+    n: "03",
+    title: "Variance QTLs",
+    text: "Variants that change the variability of a trait, as a route to G×E and phenotypic plasticity.",
+  },
+];
+
+type Pub = {
+  year: string;
+  title: string;
+  authors: string; // your name is highlighted automatically
+  venue: string;
+  status: "Published" | "Under review" | "Under revision";
+  links?: { label: string; href: string }[];
+};
+
+const PUBLICATIONS: Pub[] = [
+  {
+    year: "2026",
+    title: "Testing for gene–environment (G×E) interaction using p-value aggregation identifies many G×E loci",
+    authors: "Mishra S, Patra RR, Reddy AS, Mandal A, Majumdar A",
+    venue: "bioRxiv",
+    status: "Under review",
+    links: [{ label: "bioRxiv", href: "https://doi.org/10.64898/2026.02.24.707798" }],
+  },
+  {
+    year: "2025",
+    title: "A multi-phenotype approach to joint testing of main genetic and gene–environment interaction effects",
+    authors: "Mishra S, Majumdar A",
+    venue: "Statistics in Medicine 44(20–22): e70253",
+    status: "Published",
+    links: [
+      { label: "DOI", href: "https://doi.org/10.1002/sim.70253" },
+      { label: "Code", href: "https://github.com/SauMStats/MvGGE" },
+    ],
+  },
+  {
+    year: "—",
+    title: "Variance quantitative trait loci in human genetics: a framework for gene–environment interaction and phenotypic plasticity",
+    authors: "Mishra S, Majumdar A",
+    venue: "Manuscript",
+    status: "Under revision",
+  },
+];
+
+const NEWS = [
+  { date: "Jun 2026", text: "Poster at the European Society of Human Genetics (ESHG), Gothenburg." },
+  { date: "May 2026", text: "Invited talk at STATGEN 2026, Emory University, Atlanta." },
+  { date: "Feb 2026", text: "GETAP preprint posted on bioRxiv." },
+  { date: "2025", text: "MvGGE paper published in Statistics in Medicine." },
+  { date: "Dec 2024", text: "Contributed talk at the IISA Annual Conference." },
+];
+// -----------------------------------------
+
+function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      initial={reduce ? false : { opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.6, delay, ease: [0.2, 0.7, 0.2, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function SectionTitle({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="font-display text-2xl md:text-[1.7rem] font-semibold text-gray-900 dark:text-gray-100 mb-6 flex items-center gap-4">
+      {children}
+      <span className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+    </h2>
+  );
+}
+
+function Authors({ text }: { text: string }) {
+  const parts = text.split("Mishra S");
+  return (
+    <>
+      {parts.map((p, i) => (
+        <span key={i}>
+          {p}
+          {i < parts.length - 1 && <strong className="font-semibold text-gray-800 dark:text-gray-200">Mishra S</strong>}
+        </span>
+      ))}
+    </>
+  );
+}
+
+const STATUS_STYLE: Record<Pub["status"], string> = {
+  Published: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:ring-emerald-800",
+  "Under review": "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:ring-amber-800",
+  "Under revision": "bg-slate-50 text-slate-600 ring-slate-200 dark:bg-slate-800/40 dark:text-slate-300 dark:ring-slate-700",
+};
 
 export default function Home() {
   return (
-    <div>
-      {/* Hero Section */}
-      {/* CHANGED: Added dark:bg-gray-900 */}
-      <section className="bg-white dark:bg-gray-900 py-16">  
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="text-center mb-6">
-            <div className="mb-6">
-              <img 
+    <div className="bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300">
+      {/* ================= HERO ================= */}
+      <section className="bg-gradient-to-b from-slate-50 to-white dark:from-gray-900 dark:to-gray-900">
+        <div className="max-w-5xl mx-auto px-6 pt-14 md:pt-20 pb-6">
+          <Reveal>
+            <div className="grid md:grid-cols-[200px_1fr] gap-8 md:gap-12 items-center">
+              <img
                 src="./PhotoForWebsite.jpg"
-                // "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=400" 
-                alt="Saurabh Mishra - Academic Researcher" 
-                className="w-36 h-36 rounded-full mx-auto shadow-lg object-cover"
+                alt="Saurabh Mishra"
+                className="w-40 h-40 md:w-[200px] md:h-[200px] rounded-full object-cover mx-auto shadow-md ring-4 ring-white dark:ring-gray-800"
                 data-testid="img-profile"
               />
+
+              <div className="text-center md:text-left">
+                <p className="text-xs uppercase tracking-[0.18em] text-[#003366] dark:text-sky-300 font-semibold mb-3">
+                  Statistical genetics · IIT Hyderabad
+                </p>
+                <h1 className="font-display text-4xl md:text-5xl font-semibold text-gray-900 dark:text-gray-50 tracking-tight" data-testid="text-name">
+                  Saurabh Mishra
+                </h1>
+                <p className="mt-2 text-lg md:text-xl text-gray-600 dark:text-gray-400" data-testid="text-title">
+                  PhD Candidate in Statistical Genetics
+                </p>
+
+                <p className="mt-5 text-[1.05rem] leading-8 max-w-2xl mx-auto md:mx-0" data-testid="text-bio">
+                  I develop statistical methods for detecting{" "}
+                  <span className="text-gray-900 dark:text-gray-100 font-medium">gene–environment (G×E) interaction</span>{" "}
+                  in complex traits, evaluated by simulation and applied to UK Biobank data. Current work
+                  extends these methods to multiple exposures and to multi-ancestry TWAS.
+                </p>
+
+                <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#003366]/[0.06] dark:bg-sky-400/10 px-3.5 py-1.5 text-sm text-[#003366] dark:text-sky-300 ring-1 ring-[#003366]/15 dark:ring-sky-400/20">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 animate-ping motion-reduce:animate-none" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                  </span>
+                  Seeking postdoctoral positions from 2027
+                </div>
+
+                {/* Actions */}
+                <div className="mt-7 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                  <a
+                    href={CV_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#003366] hover:bg-[#00264d] dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-gray-900 text-white px-4 py-2.5 text-sm font-medium shadow-sm transition-all hover:-translate-y-0.5"
+                  >
+                    <FileText className="w-4 h-4" /> CV
+                  </a>
+                  <a
+                    href={`mailto:${EMAIL}`}
+                    className="inline-flex items-center gap-2 rounded-lg border border-gray-300 dark:border-gray-700 hover:border-[#003366] dark:hover:border-sky-400 px-4 py-2.5 text-sm font-medium text-gray-800 dark:text-gray-200 transition-all hover:-translate-y-0.5"
+                  >
+                    <Mail className="w-4 h-4" /> Email
+                  </a>
+                  <span className="hidden sm:block w-px h-6 bg-gray-200 dark:bg-gray-700 mx-1" />
+                  {PROFILES.map(({ label, href, Icon }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={label}
+                      title={label}
+                      className="p-2 rounded-lg text-gray-500 hover:text-[#003366] dark:text-gray-400 dark:hover:text-sky-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                    >
+                      <Icon className="w-5 h-5" />
+                    </a>
+                  ))}
+                </div>
+              </div>
             </div>
-            {/* CHANGED: Added dark:text-gray-100 */}
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100 mb-6 tracking-tight" data-testid="text-name">
-              Saurabh Mishra
-            </h1>
-            {/* CHANGED: Added dark:text-gray-400 */}
-            <p className="text-xl md:text-2xl text-academic-gray dark:text-gray-400 mb-8 font-light" data-testid="text-title">
-              {/* PhD Student in Mathematics | Biostatistics Researcher */}
-              {/* CHANGED (29 Dec 2026): affiliation instead of repeating the research topic (already in the line below) */}
-              PhD Candidate in Statistical Genetics · IIT Hyderabad
+          </Reveal>
+
+          {/* Signature visual */}
+          <div className="mt-12 md:mt-14">
+            <ManhattanHero />
+            <p className="mt-2 text-xs text-gray-400 dark:text-gray-500 text-center">
+              Illustrative genome-wide scan: each point is a genetic variant; points above the dashed line reach genome-wide significance.
             </p>
-            {/* CHANGED: Added dark:text-gray-300 */}
-            <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto leading-relaxed" data-testid="text-bio">
-              {/* Advancing statistical genetics and biostatistics through genome-wide association analysis (GWAS) and transcriptome-wide association analysis (TWAS), with focus on gene-environment interactions in complex traits. */}
-              I develop scalable statistical methods for large-scale genetic association studies, with a primary focus on gene–environment interactions in complex traits.
-            </p>
-            
           </div>
-
-
         </div>
       </section>
 
-      {/* Research Highlights */}
-      {/*<section className="bg-academic-light py-20">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4" data-testid="text-research-heading">
-              Research Highlights
-            </h2>
-            <p className="text-lg text-academic-gray max-w-2xl mx-auto" data-testid="text-research-subtitle">
-              Current research focuses on developing interpretable AI systems for critical applications
-            </p>
-          </div> */}
-
-          {/*<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"> */}
-            {/* Research Card 1 */}
-           {/* <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow duration-200" data-testid="card-research-nas">
-              <div className="w-12 h-12 bg-academic-blue bg-opacity-10 rounded-lg flex items-center justify-center mb-6">
-                <Lightbulb className="w-6 h-6 text-academic-blue" />
+      {/* ================= RESEARCH THEMES ================= */}
+      <section className="max-w-5xl mx-auto px-6 py-14">
+        <Reveal>
+          <SectionTitle>Research</SectionTitle>
+        </Reveal>
+        <div className="grid md:grid-cols-3 gap-5">
+          {THEMES.map((t, i) => (
+            <Reveal key={t.n} delay={i * 0.08}>
+              <div className="h-full rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-[#003366]/30 dark:hover:border-sky-400/30">
+                <div className="font-display text-sm text-[#003366]/60 dark:text-sky-300/60 mb-2">{t.n}</div>
+                <h3 className="font-display text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">{t.title}</h3>
+                <p className="text-[0.95rem] leading-7 text-gray-600 dark:text-gray-400">{t.text}</p>
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-4" data-testid="text-gwas-title">
-                GWAS & Statistical Genetics
-              </h3>
-              <p className="text-gray-600 mb-4 leading-relaxed" data-testid="text-gwas-description">
-                Developing advanced statistical methods for genome-wide association analysis to identify genetic variants associated with complex traits.
-              </p>
-              <Link href="/research/group" className="text-academic-blue font-medium hover:text-blue-700 transition-colors duration-200" data-testid="link-nas-learn-more">
-                Learn more →
-              </Link>
-            </div>*/}
-
-            {/* Research Card 2 */}
-            {/*<div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow duration-200" data-testid="card-research-ethics">
-              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-6">
-                <Heart className="w-6 h-6 text-green-600" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-4" data-testid="text-twas-title">
-                Transcriptome-Wide Association
-              </h3>
-              <p className="text-gray-600 mb-4 leading-relaxed" data-testid="text-twas-description">
-                Integrating gene expression data with genetic variants to understand the molecular mechanisms underlying complex diseases.
-              </p>
-              <Link href="/research/group" className="text-academic-blue font-medium hover:text-blue-700 transition-colors duration-200" data-testid="link-ethics-learn-more">
-                Learn more →
-              </Link>
-            </div> */}
-
-            {/* Research Card 3 */}
-            {/*<div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow duration-200" data-testid="card-research-climate">
-              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-6">
-                <Cloud className="w-6 h-6 text-purple-600" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-4" data-testid="text-interaction-title">
-                Gene-Environment Interactions
-              </h3>
-              <p className="text-gray-600 mb-4 leading-relaxed" data-testid="text-interaction-description">
-                Investigating how genetic variants interact with environmental factors to influence complex traits and disease risk.
-              </p>
-              <Link href="/research/group" className="text-academic-blue font-medium hover:text-blue-700 transition-colors duration-200" data-testid="link-climate-learn-more">
-                Learn more →
-              </Link>
-            </div>
-          </div>
+            </Reveal>
+          ))}
         </div>
-      </section> */}
-      
+      </section>
 
-
-
-
-      
-      {/* ================= RECENT PUBLICATIONS ================= */}
-      {/* <section className="bg-white py-20">
-        <div className="max-w-4xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Recent Publication
-            </h2>
-
-            <p className="text-lg text-academic-gray">
-              Selected peer-reviewed work in statistical genetics
-            </p>
-          </div> */}
-
-          {/* ✅ Your Real Publication */}
-          {/* <div className="border-l-4 border-academic-blue pl-6 py-4">
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">
-              A Multi-Phenotype Approach to Joint Testing of Main Genetic and
-              Gene–Environment Interaction Effects
-            </h3>
-
-            <p className="text-academic-gray mb-2">
-              <span className="font-medium">Mishra, Saurabh</span>, and Arunabha
-              Majumdar
-            </p>
-
-            <p className="text-sm text-gray-500 mb-3">
-              <em>Statistics in Medicine, 44(20–22), 2025: e70253</em>
-            </p>
-
-            <div className="flex flex-wrap gap-4 text-sm">
-              <a
-                href="https://doi.org/10.1002/sim.70253"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-academic-blue hover:text-blue-700 transition-colors duration-200"
+      {/* ================= PUBLICATIONS + NEWS ================= */}
+      <section className="max-w-5xl mx-auto px-6 pb-16">
+        <div className="grid lg:grid-cols-3 gap-12">
+          {/* Selected publications */}
+          <div className="lg:col-span-2">
+            <Reveal>
+              <SectionTitle>Selected publications</SectionTitle>
+            </Reveal>
+            <ol className="space-y-7">
+              {PUBLICATIONS.map((p, i) => (
+                <Reveal key={p.title} delay={i * 0.06}>
+                  <li className="grid grid-cols-[3.25rem_1fr] gap-4">
+                    <span className="font-display text-sm text-gray-400 dark:text-gray-500 pt-0.5">{p.year}</span>
+                    <div>
+                      <h3 className="text-[1.02rem] font-medium leading-snug text-gray-900 dark:text-gray-100">{p.title}</h3>
+                      <p className="mt-1 text-sm text-gray-600 dark:text-gray-400"><Authors text={p.authors} /></p>
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+                        <em className="text-gray-500 dark:text-gray-400">{p.venue}</em>
+                        <span className={`rounded-full px-2 py-0.5 text-xs ring-1 ${STATUS_STYLE[p.status]}`}>{p.status}</span>
+                        {p.links?.map((l) => (
+                          <a
+                            key={l.label}
+                            href={l.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[#003366] dark:text-sky-300 hover:underline underline-offset-4"
+                          >
+                            {l.label} <ExternalLink className="w-3 h-3" />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </li>
+                </Reveal>
+              ))}
+            </ol>
+            <Reveal>
+              <Link
+                href="/research/publications"
+                className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-[#003366] dark:text-sky-300 group"
               >
-                DOI Link
-              </a>
-            </div>
-          </div> */}
+                All publications
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </Reveal>
+          </div>
 
-          {/* Link to full publications page (optional) */}
-          {/* <div className="text-center mt-12">
-            <Link
-              href="/research/publications"
-              className="inline-flex items-center text-academic-blue font-medium hover:text-blue-700 transition-colors duration-200"
-            >
-              View all publications
-              <ArrowRight className="ml-2 w-4 h-4" />
-            </Link>
+          {/* News */}
+          <div>
+            <Reveal>
+              <SectionTitle>News</SectionTitle>
+            </Reveal>
+            <ul className="relative border-l border-gray-200 dark:border-gray-800 ml-1.5 space-y-5">
+              {NEWS.map((n, i) => (
+                <Reveal key={n.text} delay={i * 0.05}>
+                  <li className="pl-5 relative">
+                    <span className="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full bg-white dark:bg-gray-900 ring-2 ring-[#003366] dark:ring-sky-300" />
+                    <div className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500">{n.date}</div>
+                    <p className="mt-0.5 text-sm leading-6 text-gray-700 dark:text-gray-300">{n.text}</p>
+                  </li>
+                </Reveal>
+              ))}
+            </ul>
           </div>
         </div>
-      </section> */}
+      </section>
 
-
-
-
-      {/* Blog Preview */}
-      {/* <section className="bg-academic-light py-20">
-        <div className="max-w-4xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4" data-testid="text-blog-heading">
-              Latest Blog Posts
-            </h2>
-            <p className="text-lg text-academic-gray" data-testid="text-blog-subtitle">
-              Thoughts on research, academia, and the future of AI
+      {/* ================= FROM THE BLOG ================= */}
+      <section className="max-w-5xl mx-auto px-6 pb-20">
+        <Reveal>
+          <Link
+            href="/blog/gene-environment-interaction-basics"
+            className="group block rounded-2xl bg-[#003366] dark:bg-gray-800 text-white p-8 md:p-10 transition-all hover:shadow-xl hover:-translate-y-0.5"
+          >
+            <div className="text-xs uppercase tracking-[0.18em] text-sky-200/80 mb-3">From the blog</div>
+            <h3 className="font-display text-2xl md:text-3xl font-semibold leading-tight">
+              Gene–environment interaction: when genes and environment work together
+            </h3>
+            <p className="mt-3 text-sky-100/80 max-w-2xl leading-7">
+              An introduction to G×E: definitions, why it matters for health, the statistical model, and what large studies have found.
             </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-8"> */}
-            {/* Blog Post 1 */}
-            {/* <article className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow duration-200" data-testid="card-blog-math">
-              <div className="flex items-center text-sm text-gray-500 mb-4" data-testid="text-blog1-meta">
-                <time dateTime="2023-11-15">November 15, 2023</time>
-                <span className="mx-2">•</span>
-                <span>5 min read</span>
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-4 hover:text-academic-blue transition-colors duration-200" data-testid="text-blog1-title">
-                <Link href="/blog">
-                  The Mathematics Behind Neural Architecture Search
-                </Link>
-              </h3>
-              <p className="text-gray-600 leading-relaxed mb-4" data-testid="text-blog1-excerpt">
-                Exploring the mathematical foundations of automated neural network design, including gradient-based optimization techniques and the role of differentiable architecture search.
-              </p>
-              <Link href="/blog" className="text-academic-blue font-medium hover:text-blue-700 transition-colors duration-200" data-testid="link-blog1-read-more">
-                Read more →
-              </Link>
-            </article> */}
-
-            {/* Blog Post 2 */}
-            {/* <article className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow duration-200" data-testid="card-blog-ethics">
-              <div className="flex items-center text-sm text-gray-500 mb-4" data-testid="text-blog2-meta">
-                <time dateTime="2023-10-28">October 28, 2023</time>
-                <span className="mx-2">•</span>
-                <span>8 min read</span>
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-4 hover:text-academic-blue transition-colors duration-200" data-testid="text-blog2-title">
-                <Link href="/blog">
-                  Building Ethical AI Systems: Lessons from Healthcare
-                </Link>
-              </h3>
-              <p className="text-gray-600 leading-relaxed mb-4" data-testid="text-blog2-excerpt">
-                Reflections on developing responsible AI systems for medical applications, addressing bias, fairness, and the importance of interdisciplinary collaboration.
-              </p>
-              <Link href="/blog" className="text-academic-blue font-medium hover:text-blue-700 transition-colors duration-200" data-testid="link-blog2-read-more">
-                Read more →
-              </Link>
-            </article>
-          </div>
-
-          <div className="text-center mt-12">
-            <Link href="/blog" className="inline-flex items-center text-academic-blue font-medium hover:text-blue-700 transition-colors duration-200" data-testid="link-all-posts">
-              View all posts
-              <ArrowRight className="ml-2 w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section> */}
+            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium">
+              Read the post <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </Link>
+        </Reveal>
+      </section>
     </div>
   );
 }

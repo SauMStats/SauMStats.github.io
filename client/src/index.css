@@ -174,3 +174,8 @@
 .blog-content blockquote {
   @apply border-l-4 border-academic-blue pl-6 py-4 bg-gray-50 dark:bg-gray-800 mb-4 italic;
 }
+
+/* ADDED (29 Dec 2026, home-redesign): serif display font for headings */
+.font-display {
+  font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+}
