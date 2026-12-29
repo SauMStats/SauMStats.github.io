@@ -20,7 +20,7 @@ export default function Bio() {
           {/* Profile Image */}
           <div className="md:col-span-1 mb-6 md:mb-0 flex flex-col items-center">
             <img 
-              src="./Prof_Image11_no_bg.png" 
+              src="./bio-photo.jpg" /* CHANGED (29 Dec 2026): compressed crop of DP_Acad_Web.png (52 KB) */
               alt="Saurabh Mishra" 
               className="w-48 md:w-56 rounded-lg shadow-md object-cover mx-auto md:mx-0"
               data-testid="img-bio-profile"
