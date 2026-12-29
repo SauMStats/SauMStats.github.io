@@ -1,331 +1,257 @@
-import { Trophy, Calendar, MapPin, Users, Target, Dumbbell, Activity } from "lucide-react";
+// REDESIGNED (29 Dec 2026, home-redesign): matches the new site style; animated PR bars;
+// sport-specific icons instead of trophies; closing "Sports & Work Balance" paragraph cut.
+// Fallback: previous version is commit 3a8296a (git checkout 3a8296a -- client/src/pages/activities/Sports.tsx).
 
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useInView, useReducedMotion, animate } from "framer-motion";
+import { Calendar, MapPin, Target, Dumbbell, Activity, type LucideIcon } from "lucide-react";
+import { GiPingPongBat, GiShuttlecock } from "react-icons/gi";
+import { FaPersonRunning, FaPersonSwimming } from "react-icons/fa6";
+import type { IconType } from "react-icons";
+
+// ---------- Content (edit here) ----------
+const BODY_WEIGHT = 76; // kg
+
+const ROUTINE = [
+  { label: "Frequency", value: "5 days / week" },
+  { label: "Training style", value: "Push / Pull / Legs" },
+  { label: "Session duration", value: "60–75 minutes" },
+  { label: "Focus", value: "Strength & consistency" },
+];
+
+const LIFTS = [
+  { name: "Squat", kg: 130 },
+  { name: "Bench press", kg: 95 },
+  { name: "Deadlift", kg: 160 },
+];
+const BAR_MAX = 200; // kg at full bar width
+
+type Sport = {
+  name: string;
+  Icon: IconType;
+  when: string;
+  where: string;
+  level: string;
+  text: string;
+  tags: string[];
+  highlight?: boolean;
+};
+
+const SPORTS: Sport[] = [
+  {
+    name: "Table Tennis",
+    Icon: GiPingPongBat,
+    when: "2–3 evenings per week",
+    where: "IIT Hyderabad Sports Complex",
+    level: "Competitive level",
+    text: "Active member of the campus table tennis community, participating in inter-department tournaments and regular practice sessions. The sport sharpens reflexes, improves focus, and serves as an effective stress reliever after long work hours.",
+    tags: ["Tournament Player", "Evening Practice", "Campus Team"],
+    highlight: true,
+  },
+  {
+    name: "Badminton",
+    Icon: GiShuttlecock,
+    when: "1–2× per week",
+    where: "SNCC, IIT Hyderabad",
+    level: "Intermediate",
+    text: "I enjoy the game for its high intensity and physical demand. I value the endurance, fast pace, and full-body workout that come with sustained rallies and constant movement. The game provides an excellent cardiovascular workout and a satisfying way to stay active and energized.",
+    tags: ["High Intensity", "Endurance", "Indoor"],
+  },
+  {
+    name: "Running",
+    Icon: FaPersonRunning,
+    when: "2–3× per week (morning runs)",
+    where: "IITH Athletics Track",
+    level: "Fitness",
+    text: "I enjoy running and jogging 2–3 times a week to support my overall fitness and endurance.",
+    tags: ["5+ kmpw", "Fitness", "Running"],
+  },
+  {
+    name: "Swimming",
+    Icon: FaPersonSwimming,
+    when: "2× per week",
+    where: "SNCC, IIT Hyderabad",
+    level: "Learning",
+    text: "I occasionally trade my morning run for a swim — partly to keep things interesting, partly to keep myself honest.",
+    tags: ["Learning", "Technique", "Cross-Training"],
+  },
+];
+// -----------------------------------------
+
+function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className="h-full"
+      initial={reduce ? false : { opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.55, delay, ease: [0.2, 0.7, 0.2, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function SectionTitle({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="font-display text-2xl md:text-[1.7rem] font-semibold text-gray-900 dark:text-gray-100 mb-6 flex items-center gap-4">
+      {children}
+      <span className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+    </h2>
+  );
+}
+
+function IconBadge({ Icon }: { Icon: LucideIcon | IconType }) {
+  return (
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#003366]/[0.07] dark:bg-sky-400/10">
+      <Icon className="w-5 h-5 text-[#003366] dark:text-sky-300" />
+    </span>
+  );
+}
+
+const CARD =
+  "h-full rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 " +
+  "transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-[#003366]/30 dark:hover:border-sky-400/30";
+
+/** Number that counts up from 0 when it scrolls into view */
+function CountUp({ to, inView, suffix = "" }: { to: number; inView: boolean; suffix?: string }) {
+  const reduce = useReducedMotion();
+  const [val, setVal] = useState(reduce ? to : 0);
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const controls = animate(0, to, { duration: 1.2, ease: [0.2, 0.7, 0.2, 1], onUpdate: (v) => setVal(v) });
+    return () => controls.stop();
+  }, [inView, to, reduce]);
+  return <>{Math.round(val)}{suffix}</>;
+}
+
+function PRCard() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const reduce = useReducedMotion();
+  const total = LIFTS.reduce((s, l) => s + l.kg, 0);
+
+  return (
+    <div ref={ref} className={CARD}>
+      <div className="flex items-center gap-3 mb-5">
+        <IconBadge Icon={Activity} />
+        <h3 className="font-display text-lg font-semibold text-gray-900 dark:text-gray-100">Personal records</h3>
+        <span className="ml-auto text-sm text-gray-400 dark:text-gray-500">BW: {BODY_WEIGHT} kg</span>
+      </div>
+
+      <div className="space-y-4">
+        {LIFTS.map((l, i) => (
+          <div key={l.name}>
+            <div className="flex items-baseline justify-between text-sm mb-1.5">
+              <span className="text-gray-700 dark:text-gray-300">{l.name}</span>
+              <span>
+                <span className="font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
+                  <CountUp to={l.kg} inView={inView} /> kg
+                </span>
+                <span className="ml-2 text-xs text-gray-400 dark:text-gray-500 tabular-nums">
+                  {(l.kg / BODY_WEIGHT).toFixed(2)}× BW
+                </span>
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+              <motion.div
+                className="h-full rounded-full bg-gradient-to-r from-[#7aa6d6] to-[#003366] dark:from-sky-700 dark:to-sky-300"
+                initial={{ width: reduce ? `${(l.kg / BAR_MAX) * 100}%` : 0 }}
+                animate={inView ? { width: `${(l.kg / BAR_MAX) * 100}%` } : undefined}
+                transition={{ duration: 1.2, delay: i * 0.12, ease: [0.2, 0.7, 0.2, 1] }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-5 pt-4 border-t border-gray-100 dark:border-gray-800 flex items-baseline justify-between text-sm">
+        <span className="text-gray-500 dark:text-gray-400">Total (squat + bench + deadlift)</span>
+        <span className="font-semibold text-[#003366] dark:text-sky-300 tabular-nums">
+          <CountUp to={total} inView={inView} /> kg
+        </span>
+      </div>
+    </div>
+  );
+}
 
 export default function Sports() {
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-900 py-16">
+    <div className="min-h-screen bg-white dark:bg-gray-900 py-16 md:py-20">
       <div className="max-w-4xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100 mb-6" data-testid="text-sports-heading">
-            Sports & Fitness
-          </h1>
-          <p className="text-xl text-academic-gray dark:text-gray-400" data-testid="text-sports-subtitle">
-            Maintaining physical fitness and enjoying sports at IIT Hyderabad
-          </p>
-        </div>
+        {/* Header */}
+        <h1
+          className="font-display text-4xl md:text-5xl font-semibold text-gray-900 dark:text-gray-50 tracking-tight"
+          data-testid="text-sports-heading"
+        >
+          Fitness &amp; Sports
+        </h1>
+        <p className="mt-4 text-base md:text-lg text-gray-600 dark:text-gray-400" data-testid="text-sports-subtitle">
+          Training keeps me steady through long research days.
+        </p>
 
-        {/* ================= Gym & Strength Training (ADDED) ================= */}
-        <section className="mb-16" data-testid="section-gym">
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-8">
-            Gym & Strength Training
-          </h2>
-
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Gym Routine */}
-            <div className="bg-academic-light dark:bg-gray-800 p-6 rounded-xl">
-              <div className="flex items-center mb-4">
-                <Dumbbell className="w-6 h-6 text-academic-blue mr-3" />
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-                  Weekly Gym Routine
-                </h3>
+        {/* Strength training */}
+        <section className="mt-12" data-testid="section-gym">
+          <Reveal>
+            <SectionTitle>Strength training</SectionTitle>
+          </Reveal>
+          <div className="grid md:grid-cols-2 gap-5">
+            <Reveal>
+              <div className={CARD}>
+                <div className="flex items-center gap-3 mb-5">
+                  <IconBadge Icon={Dumbbell} />
+                  <h3 className="font-display text-lg font-semibold text-gray-900 dark:text-gray-100">Weekly routine</h3>
+                </div>
+                <dl className="divide-y divide-gray-100 dark:divide-gray-800 text-sm">
+                  {ROUTINE.map((r) => (
+                    <div key={r.label} className="flex justify-between gap-4 py-2.5 first:pt-0">
+                      <dt className="text-gray-500 dark:text-gray-400">{r.label}</dt>
+                      <dd className="font-medium text-gray-900 dark:text-gray-100 text-right">{r.value}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
-
-              <div className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
-                <div className="flex justify-between">
-                  <span>Frequency</span>
-                  <span className="font-medium text-academic-blue">
-                    5 days / week
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Training Style</span>
-                  <span className="font-medium text-academic-blue">
-                    Push / Pull / Legs
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Session Duration</span>
-                  <span className="font-medium text-academic-blue">
-                    60–75 minutes
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Focus</span>
-                  <span className="font-medium text-academic-blue">
-                    Strength & consistency
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Personal Records */}
-            <div className="bg-academic-light dark:bg-gray-800 p-6 rounded-xl">
-              <div className="flex items-center mb-4">
-                <Activity className="w-6 h-6 text-academic-blue mr-3" />
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-                  Personal Records (PRs)
-                </h3>
-                {/* ADDED (29 Dec 2026): body weight, right-aligned and muted */}
-                <span className="ml-auto text-sm font-normal text-gray-400 dark:text-gray-500">
-                  BW: 76 kg
-                </span>
-              </div>
-
-              <div className="space-y-4 text-sm text-gray-600 dark:text-gray-300">
-                <div className="flex justify-between">
-                  <span>🏋️ Squat</span>
-                  <span className="font-semibold text-academic-blue">130 kg</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>💪 Bench Press</span>
-                  <span className="font-semibold text-academic-blue">95 kg</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>🔩 Deadlift</span>
-                  <span className="font-semibold text-academic-blue">160 kg</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-        {/* ================= END ADDITION ================= */}
-        
-
-        {/* Current Activities */}
-        <section className="mb-16" data-testid="section-current">
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-8">Sports Activities</h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Table Tennis */}
-            <div className="bg-academic-light dark:bg-gray-800 border-l-4 border-academic-blue p-6 rounded-r-lg">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Table Tennis</h3>
-                <Trophy className="w-6 h-6 text-yellow-500" />
-              </div>
-              <div className="space-y-2 text-sm text-gray-600 dark:text-gray-300 mb-4">
-                <div className="flex items-center">
-                  <Calendar className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>2-3 evenings per week</span>
-                </div>
-                <div className="flex items-center">
-                  <MapPin className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>IIT Hyderabad Sports Complex</span>
-                </div>
-                <div className="flex items-center">
-                  <Target className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>Competitive level</span>
-                </div>
-              </div>
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
-                Active member of the campus table tennis community, participating in inter-department tournaments and regular practice sessions. The sport sharpens reflexes, improves focus, and serves as an effective stress reliever after long work hours.
-              </p>
-              <div className="flex flex-wrap gap-2 text-xs">
-                <span className="px-2 py-1 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Tournament Player</span>
-                <span className="px-2 py-1 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Evening Practice</span>
-                <span className="px-2 py-1 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Campus Team</span>
-              </div>
-            </div>
-
-            {/* Badminton */}
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 p-6 rounded-lg">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Badminton</h3>
-                <Trophy className="w-6 h-6 text-red-500" />
-              </div>
-              <div className="space-y-2 text-sm text-gray-600 dark:text-gray-300 mb-4">
-                <div className="flex items-center">
-                  <Calendar className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>1-2x per week</span>
-                </div>
-                <div className="flex items-center">
-                  <MapPin className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>SNCC, IIT Hyderabad</span>
-                </div>
-                <div className="flex items-center">
-                  <Target className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>Intermediate</span>
-                </div>
-              </div>
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
-                I enjoy the game for its high intensity and physical demand. I value the endurance, fast pace, and full-body workout that come with sustained rallies and constant movement. The game provides an excellent cardiovascular workout and a satisfying way to stay active and energized.
-              </p>
-              <div className="flex flex-wrap gap-2 text-xs">
-                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">High Intensity</span>
-                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Endurance</span>
-                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Indoor</span>
-              </div>
-            </div>
-
-            {/* Running */}
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 p-6 rounded-lg">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Running</h3>
-                <Trophy className="w-6 h-6 text-green-500" />
-              </div>
-              <div className="space-y-2 text-sm text-gray-600 dark:text-gray-300 mb-4">
-                <div className="flex items-center">
-                  <Calendar className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>2-3x (morning runs)</span>
-                </div>
-                <div className="flex items-center">
-                  <MapPin className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>IITH Atheletics Track</span>
-                </div>
-                <div className="flex items-center">
-                  <Target className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>Fitness</span>
-                </div>
-              </div>
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
-                I enjoy running and jogging 2–3 times a week to support my overall fitness and endurance.
-              </p>
-              <div className="flex flex-wrap gap-2 text-xs">
-                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">5+ kmpw</span>
-                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Fitness</span>    {/* Marathon */}
-                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Running</span>
-              </div>
-            </div>
-
-            {/* Swimming */}
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 p-6 rounded-lg">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Swimming</h3>
-                <Trophy className="w-6 h-6 text-blue-500" />
-              </div>
-              <div className="space-y-2 text-sm text-gray-600 dark:text-gray-300 mb-4">
-                <div className="flex items-center">
-                  <Calendar className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>2x per week</span>
-                </div>
-                <div className="flex items-center">
-                  <MapPin className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>SNCC, IIT Hyderabad</span>
-                </div>
-                <div className="flex items-center">
-                  <Target className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>Learning</span>
-                </div>
-              </div>
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
-                {/* I use swimming as an alternative to morning running(when I skip), primarily to learn proper swimming techniques while maintaining fitness. */}
-                I occasionally trade my morning run for a swim — partly to keep things interesting, partly to keep myself honest.
-              </p>
-              <div className="flex flex-wrap gap-2 text-xs">
-                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Learning</span>
-                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Technique</span>
-                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Cross-Training</span>
-              </div>
-            </div>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <PRCard />
+            </Reveal>
           </div>
         </section>
 
-        {/* Achievements */}
-        {/* <section className="mb-16" data-testid="section-achievements">
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-8">Athletic Achievements</h2>
-          <div className="space-y-6">
-            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-r-lg">
-              <div className="flex items-center mb-3">
-                <Trophy className="w-6 h-6 text-yellow-500 mr-3" />
-                <h3 className="text-lg font-semibold text-gray-900">Bay Area Tennis Tournament</h3>
-                <span className="ml-auto text-sm text-gray-500">2023</span>
-              </div>
-              <p className="text-gray-600">
-                Second place in women's open division. Competed against players from across the Bay Area in this annual tournament.
-              </p>
-            </div>
-
-            <div className="bg-green-50 border-l-4 border-green-400 p-6 rounded-r-lg">
-              <div className="flex items-center mb-3">
-                <Trophy className="w-6 h-6 text-green-500 mr-3" />
-                <h3 className="text-lg font-semibold text-gray-900">Big Sur Marathon</h3>
-                <span className="ml-auto text-sm text-gray-500">2023</span>
-              </div>
-              <p className="text-gray-600">
-                Completed the Big Sur Marathon in 3:28:15. Qualified for Boston Marathon with this performance on one of the most scenic courses in California.
-              </p>
-            </div>
-
-            <div className="bg-blue-50 border-l-4 border-blue-400 p-6 rounded-r-lg">
-              <div className="flex items-center mb-3">
-                <Trophy className="w-6 h-6 text-blue-500 mr-3" />
-                <h3 className="text-lg font-semibold text-gray-900">Stanford Masters Swimming</h3>
-                <span className="ml-auto text-sm text-gray-500">2022</span>
-              </div>
-              <p className="text-gray-600">
-                Team captain for Stanford Masters Swimming team. Led team to regional championship and improved personal best times in multiple events.
-              </p>
-            </div>
-
-            <div className="bg-red-50 border-l-4 border-red-400 p-6 rounded-r-lg">
-              <div className="flex items-center mb-3">
-                <Trophy className="w-6 h-6 text-red-500 mr-3" />
-                <h3 className="text-lg font-semibold text-gray-900">Yosemite Valley Climbing</h3>
-                <span className="ml-auto text-sm text-gray-500">2022</span>
-              </div>
-              <p className="text-gray-600">
-                Successfully climbed "Snake Dike" on Half Dome, a classic 5.7 multi-pitch route. This was a significant milestone in my outdoor climbing progression.
-              </p>
-            </div>
+        {/* Sports */}
+        <section className="mt-14" data-testid="section-current">
+          <Reveal>
+            <SectionTitle>Sports</SectionTitle>
+          </Reveal>
+          <div className="grid md:grid-cols-2 gap-5">
+            {SPORTS.map((s, i) => (
+              <Reveal key={s.name} delay={(i % 2) * 0.08}>
+                <div className={CARD + (s.highlight ? " border-l-4 border-l-[#003366] dark:border-l-sky-400" : "")}>
+                  <div className="flex items-center gap-3 mb-4">
+                    <IconBadge Icon={s.Icon} />
+                    <h3 className="font-display text-lg font-semibold text-gray-900 dark:text-gray-100">{s.name}</h3>
+                  </div>
+                  <ul className="space-y-1.5 text-sm text-gray-600 dark:text-gray-400 mb-4">
+                    <li className="flex items-center gap-2"><Calendar className="w-4 h-4 text-[#003366]/70 dark:text-sky-300/70" />{s.when}</li>
+                    <li className="flex items-center gap-2"><MapPin className="w-4 h-4 text-[#003366]/70 dark:text-sky-300/70" />{s.where}</li>
+                    <li className="flex items-center gap-2"><Target className="w-4 h-4 text-[#003366]/70 dark:text-sky-300/70" />{s.level}</li>
+                  </ul>
+                  <p className="text-[0.95rem] leading-7 text-gray-700 dark:text-gray-300 mb-4">{s.text}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {s.tags.map((t) => (
+                      <span
+                        key={t}
+                        className="px-2.5 py-1 text-xs rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
+            ))}
           </div>
-        </section> */}
-
-        {/* Team Involvement */}
-        {/* <section className="mb-16" data-testid="section-teams">
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-8">Team Involvement</h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 p-6 rounded-lg">
-              <div className="flex items-center mb-4">
-                <Users className="w-6 h-6 text-academic-blue mr-3" />
-                <h3 className="text-lg font-semibold text-gray-900">Stanford Graduate Tennis Club</h3>
-              </div>
-              <p className="text-gray-600 mb-4">
-                Active member and former social coordinator. Organize weekly group practices, social events, and coordinate participation in local tournaments.
-              </p>
-              <div className="text-sm text-gray-500">
-                <strong>Role:</strong> Social Coordinator (2022-2023)
-              </div>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 p-6 rounded-lg">
-              <div className="flex items-center mb-4">
-                <Users className="w-6 h-6 text-academic-blue mr-3" />
-                <h3 className="text-lg font-semibold text-gray-900">Bay Area Running Club</h3>
-              </div>
-              <p className="text-gray-600 mb-4">
-                Member of local running group that meets for weekly long runs and track workouts. Great community of runners supporting each other's goals.
-              </p>
-              <div className="text-sm text-gray-500">
-                <strong>Involvement:</strong> Regular participant, pace group leader
-              </div>
-            </div>
-          </div>
-        </section> */}
-
-        {/* Sports Philosophy */}
-        <section className="bg-academic-light dark:bg-gray-800 rounded-xl p-8" data-testid="section-philosophy">
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-6">Sports & Work Balance</h2> {/* Sports & Research Balance */}
-          <div className="space-y-4 text-gray-600 dark:text-gray-300 leading-relaxed">
-            <p>
-              Physical activity is an important part of my routine. It helps me stay grounded, manage stress, and maintain overall well-being. Whether it's training for endurance or simply staying active, sports provide structure, balance, and a welcome reset from long days. I find that regular movement supports both physical health and mental clarity.
-            </p>
-            <p>
-              I value a sustainable, balanced lifestyle and believe staying active makes everyday work more enjoyable and productive.
-            </p>
-          </div>
-          
-          {/* <div className="mt-6 grid md:grid-cols-3 gap-4 text-center">
-            <div className="bg-white p-4 rounded-lg">
-              <div className="text-2xl font-bold text-academic-blue mb-2">8+</div>
-              <div className="text-gray-600 dark:text-gray-300 text-sm">Hours/Week Training</div>
-            </div>
-            <div className="bg-white p-4 rounded-lg">
-              <div className="text-2xl font-bold text-academic-blue mb-2">4</div>
-              <div className="text-gray-600 dark:text-gray-300 text-sm">Active Sports</div>
-            </div>
-            <div className="bg-white p-4 rounded-lg">
-              <div className="text-2xl font-bold text-academic-blue mb-2">4</div>
-              <div className="text-gray-600 dark:text-gray-300 text-sm">Years Competing</div>
-            </div>
-          </div> */}
         </section>
       </div>
     </div>
