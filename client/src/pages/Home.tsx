@@ -7,6 +7,10 @@ import { Mail, FileText, ArrowRight, ExternalLink } from "lucide-react";
 import { SiGooglescholar, SiOrcid, SiGithub, SiLinkedin } from "react-icons/si";
 import type { ReactNode } from "react";
 import ManhattanHero from "@/components/ManhattanHero";
+import { getAllBlogPosts } from "@/data/blog-posts";
+
+// Latest blog posts shown on the home page (newest first)
+const latestPosts = getAllBlogPosts().slice(0, 2);
 
 // ---------- Content (edit here) ----------
 const CV_URL =
@@ -24,17 +28,22 @@ const THEMES = [
   {
     n: "01",
     title: "Multi-phenotype G×E",
-    text: "Joint tests of genetic main and G×E effects across correlated traits, implemented in the R package MvGGE.",
+    text: "Joint tests of genetic main and G×E effects across correlated traits (R package MvGGE).",
   },
   {
     n: "02",
     title: "Robust G×E testing",
-    text: "GETAP combines additive, dominant and recessive tests by p-value aggregation, keeping power when the genetic model is unknown.",
+    text: "GETAP aggregates additive, dominant and recessive tests, keeping power when the genetic model is unknown.",
   },
   {
     n: "03",
     title: "Variance QTLs",
-    text: "Variants that change the variability of a trait, as a route to G×E and phenotypic plasticity.",
+    text: "Variants that change trait variability, as a route to G×E and phenotypic plasticity.",
+  },
+  {
+    n: "04",
+    title: "Multi-ancestry TWAS",
+    text: "Improving transcriptome-wide association methods that combine gene expression data across ancestries.",
   },
 ];
 
@@ -166,9 +175,10 @@ export default function Home() {
 
                 <p className="mt-5 text-base md:text-[1.05rem] leading-7 md:leading-8 max-w-2xl" data-testid="text-bio">
                   I develop statistical methods for detecting{" "}
-                  <span className="text-gray-900 dark:text-gray-100 font-medium">gene–environment (G×E) interaction</span>{" "}
-                  in complex traits, evaluated by simulation and applied to UK Biobank data. Current work
-                  extends these methods to multiple exposures and to multi-ancestry TWAS.
+                  <span className="text-gray-900 dark:text-gray-100 font-medium">gene–environment (G×E) interactions</span>{" "}
+                  in complex traits: joint tests across correlated phenotypes and tests robust to the mode of
+                  inheritance, applied to UK Biobank data. My current work spans G×E with multiple environmental
+                  exposures, variance QTLs (vQTLs) and transcriptome-wide association studies (TWAS).
                 </p>
 
                 <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#003366]/[0.06] dark:bg-sky-400/10 px-3.5 py-1.5 text-sm text-[#003366] dark:text-sky-300 ring-1 ring-[#003366]/15 dark:ring-sky-400/20">
@@ -221,13 +231,14 @@ export default function Home() {
         <Reveal>
           <SectionTitle>Research</SectionTitle>
         </Reveal>
-        <div className="grid md:grid-cols-3 gap-5">
+        {/* CHANGED (29 Dec 2026): 4 cards — one row on desktop, 2×2 on tablet, stacked on phone */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {THEMES.map((t, i) => (
-            <Reveal key={t.n} delay={i * 0.08}>
-              <div className="h-full rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-[#003366]/30 dark:hover:border-sky-400/30">
+            <Reveal key={t.n} delay={i * 0.07}>
+              <div className="h-full rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-[#003366]/30 dark:hover:border-sky-400/30">
                 <div className="font-display text-sm text-[#003366]/60 dark:text-sky-300/60 mb-2">{t.n}</div>
-                <h3 className="font-display text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">{t.title}</h3>
-                <p className="text-[0.95rem] leading-7 text-gray-600 dark:text-gray-400">{t.text}</p>
+                <h3 className="font-display text-[1.05rem] font-semibold leading-snug text-gray-900 dark:text-gray-100 mb-2">{t.title}</h3>
+                <p className="text-sm leading-6 text-gray-600 dark:text-gray-400">{t.text}</p>
               </div>
             </Reveal>
           ))}
@@ -302,25 +313,51 @@ export default function Home() {
       </section>
 
       {/* ================= FROM THE BLOG ================= */}
-      <section className="max-w-5xl mx-auto px-6 pb-20">
-        <Reveal>
-          <Link
-            href="/blog/gene-environment-interaction-basics"
-            className="group block rounded-2xl bg-[#003366] dark:bg-gray-800 text-white p-8 md:p-10 transition-all hover:shadow-xl hover:-translate-y-0.5"
-          >
-            <div className="text-xs uppercase tracking-[0.18em] text-sky-200/80 mb-3">From the blog</div>
-            <h3 className="font-display text-2xl md:text-3xl font-semibold leading-tight">
-              Gene–environment interaction: when genes and environment work together
-            </h3>
-            <p className="mt-3 text-sky-100/80 max-w-2xl leading-7">
-              An introduction to G×E: definitions, why it matters for health, the statistical model, and what large studies have found.
-            </p>
-            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium">
-              Read the post <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </span>
-          </Link>
-        </Reveal>
-      </section>
+      {/* CHANGED (29 Dec 2026): sober list of the latest posts (updates automatically) */}
+      {latestPosts.length > 0 && (
+        <section className="max-w-5xl mx-auto px-6 pb-20">
+          <Reveal>
+            <div className="flex items-center gap-4 mb-2">
+              <h2 className="font-display text-2xl md:text-[1.7rem] font-semibold text-gray-900 dark:text-gray-100">
+                From the blog
+              </h2>
+              <span className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-1 text-sm font-medium text-[#003366] dark:text-sky-300 group"
+              >
+                All posts <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </Reveal>
+          <ul>
+            {latestPosts.map((post, i) => (
+              <Reveal key={post.slug} delay={i * 0.06}>
+                <li className="border-b border-gray-200 dark:border-gray-800 last:border-b-0">
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="group grid sm:grid-cols-[7.5rem_1fr_auto] items-start gap-1 sm:gap-6 py-5 -mx-4 px-4 rounded-xl transition-colors hover:bg-slate-50 dark:hover:bg-gray-800/50"
+                  >
+                    <time className="text-sm text-gray-400 dark:text-gray-500 sm:pt-0.5 tabular-nums">
+                      {new Date(post.publishedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                    </time>
+                    <div>
+                      <h3 className="font-display text-lg font-semibold leading-snug text-gray-900 dark:text-gray-100 group-hover:text-[#003366] dark:group-hover:text-sky-300 transition-colors">
+                        {post.title}
+                      </h3>
+                      <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">{post.excerpt}</p>
+                    </div>
+                    <span className="hidden sm:inline-flex items-center gap-1.5 text-sm text-gray-400 dark:text-gray-500 whitespace-nowrap pt-0.5">
+                      {post.readTime}
+                      <ArrowRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0 text-[#003366] dark:text-sky-300" />
+                    </span>
+                  </Link>
+                </li>
+              </Reveal>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
