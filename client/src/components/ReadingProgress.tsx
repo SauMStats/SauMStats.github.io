@@ -19,9 +19,10 @@ export default function ReadingProgress() {
   }, []);
 
   return (
-    <div className="fixed top-0 left-0 w-full h-1 bg-gray-200 dark:bg-gray-800 z-50">
-      <div 
-        className="h-full bg-blue-600 transition-all duration-150 ease-out"
+    // CHANGED (29 Dec 2026): thinner, navy, no grey track
+    <div className="fixed top-0 left-0 w-full h-[3px] z-[60]">
+      <div
+        className="h-full bg-[#003366] dark:bg-sky-300 transition-all duration-150 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>

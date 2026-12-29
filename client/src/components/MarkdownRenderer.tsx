@@ -464,6 +464,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw"; // ← ADD THIS (while adding GIF support)
+import { slugify, textOf } from "@/lib/slugify"; // ADDED (29 Dec 2026): heading ids for table of contents
 
 import "katex/dist/katex.min.css";
 
@@ -520,11 +521,24 @@ export default function MarkdownRenderer({
           h1: ({ ...props }) => (
             <h1 className="text-4xl font-bold mt-10 mb-6 text-gray-900 dark:text-gray-100 leading-tight" {...props} />
           ),
-          h2: ({ ...props }) => (
-            <h2 className="text-3xl font-semibold mt-8 mb-5 text-gray-900 dark:text-gray-100 leading-tight" {...props} />
+          // CHANGED (29 Dec 2026): serif headings with ids, for the table of contents
+          h2: ({ node, children, ...props }) => (
+            <h2
+              id={slugify(textOf(children))}
+              className="font-display text-2xl md:text-[1.75rem] font-semibold mt-12 mb-4 text-gray-900 dark:text-gray-100 leading-tight scroll-mt-24"
+              {...props}
+            >
+              {children}
+            </h2>
           ),
-          h3: ({ ...props }) => (
-            <h3 className="text-2xl font-semibold mt-6 mb-4 text-gray-900 dark:text-gray-100 leading-snug" {...props} />
+          h3: ({ node, children, ...props }) => (
+            <h3
+              id={slugify(textOf(children))}
+              className="font-display text-xl md:text-[1.35rem] font-semibold mt-8 mb-3 text-gray-900 dark:text-gray-100 leading-snug scroll-mt-24"
+              {...props}
+            >
+              {children}
+            </h3>
           ),
           h4: ({ ...props }) => (
             <h4 className="text-xl font-semibold mt-5 mb-3 text-gray-900 dark:text-gray-100 leading-snug" {...props} />

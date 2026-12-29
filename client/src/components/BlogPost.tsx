@@ -446,223 +446,263 @@
 
 
 
-////////////// TRYING FOR MULTIPLE PDFs and IMAGES ////////////////// (Working)
+////////////// REDESIGNED (29 Dec 2026, home-redesign) //////////////////
+// Clean reading layout: no card, serif headings, table of contents (sticky on desktop,
+// collapsible on mobile), cite-this-post box, small "All posts" link.
+// Fallback: commit 11c64c5 (git checkout 11c64c5 -- client/src/components/BlogPost.tsx)
 import { useParams, Link } from "wouter";
-import { Calendar, Clock, ArrowLeft, User, Tag, FileText } from "lucide-react";
-import { useEffect } from "react";
-import { getBlogPost, type BlogPost as BlogPostType } from "@/data/blog-posts";
+import { ArrowLeft, Copy, Check, List } from "lucide-react";
+import { useEffect, useMemo, useState, lazy, Suspense } from "react";
+import { getBlogPost } from "@/data/blog-posts";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
-
-import React, { lazy, Suspense } from "react";
-
-import { getSeriesNavigation } from "@/lib/blog-content-loader";
-import SeriesNavigation from "@/components/SeriesNavigation";
-
 import ReadingProgress from "@/components/ReadingProgress";
+import { extractToc, type TocItem } from "@/lib/slugify";
 
 const PDFViewer = lazy(() => import("@/components/PDFViewer"));
+
+const SITE_URL = "https://saumstats.github.io";
+
+function formatDate(d: string) {
+  return new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+}
+
+/** Highlights the section currently being read */
+function useActiveHeading(ids: string[]) {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    if (!ids.length) return;
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActive(visible[0].target.id);
+      },
+      { rootMargin: "-80px 0px -70% 0px" }
+    );
+    els.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, [ids]);
+  return active;
+}
+
+function TocList({ items, active, onNavigate }: { items: TocItem[]; active: string | null; onNavigate?: () => void }) {
+  return (
+    <ul className="space-y-1.5 text-sm">
+      {items.map((t) => (
+        <li key={t.id} className={t.level === 3 ? "pl-3" : ""}>
+          <a
+            href={`#${t.id}`}
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById(t.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+              history.replaceState(null, "", `#${t.id}`);
+              onNavigate?.();
+            }}
+            className={
+              "block leading-snug border-l-2 pl-3 py-0.5 transition-colors " +
+              (active === t.id
+                ? "border-[#003366] text-[#003366] dark:border-sky-300 dark:text-sky-300 font-medium"
+                : "border-transparent text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100")
+            }
+          >
+            {t.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CiteBox({ title, author, date, slug }: { title: string; author: string; date: string; slug: string }) {
+  const [copied, setCopied] = useState(false);
+  const year = new Date(date).getFullYear();
+  const url = `${SITE_URL}/blog/${slug}`;
+  const citation = `${author.split(" ").slice(-1)[0]}, ${author.split(" ")[0][0]}. (${year}). ${title}. Blog post. ${url}`;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(citation);
+    } catch {
+      const t = document.createElement("textarea");
+      t.value = citation;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand("copy");
+      document.body.removeChild(t);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/40 p-5">
+      <div className="flex items-center justify-between gap-4 mb-2">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Cite this post</h2>
+        <button
+          type="button"
+          onClick={copy}
+          aria-live="polite"
+          className={
+            "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors " +
+            (copied
+              ? "text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-900/20"
+              : "text-gray-600 hover:text-[#003366] hover:bg-white dark:text-gray-300 dark:hover:text-sky-300 dark:hover:bg-gray-800")
+          }
+        >
+          {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+      <p className="text-sm leading-6 text-gray-700 dark:text-gray-300 break-words">{citation}</p>
+    </div>
+  );
+}
 
 export default function BlogPost() {
   const params = useParams();
   const slug = params.slug;
-
   const post = slug ? getBlogPost(slug) : undefined;
-  const seriesNav = post ? getSeriesNavigation(post) : null;
-  const isLoading = false;
-  const error = !post && slug;
 
+  const toc = useMemo(() => (post ? extractToc(post.content) : []), [post]);
+  const ids = useMemo(() => toc.map((t) => t.id), [toc]);
+  const active = useActiveHeading(ids);
+  const [tocOpen, setTocOpen] = useState(false);
+
+  // Open at the top, unless the link points to a section (e.g. /blog/post#summary)
   useEffect(() => {
+    const hash = decodeURIComponent(window.location.hash.slice(1));
+    if (hash) {
+      const t = setTimeout(() => document.getElementById(hash)?.scrollIntoView({ block: "start" }), 50);
+      return () => clearTimeout(t);
+    }
     window.scrollTo(0, 0);
   }, [post]);
 
-  if (isLoading) {
+  if (!post) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 py-16">
-        <div className="max-w-4xl mx-auto px-6">
-          <div className="flex justify-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" data-testid="loading-spinner"></div>
-          </div>
+      <div className="min-h-[70vh] flex items-center justify-center bg-white dark:bg-gray-900 px-6">
+        <div className="text-center max-w-md">
+          <h1 className="font-display text-3xl font-semibold text-gray-900 dark:text-gray-100" data-testid="text-error-heading">
+            Post not found
+          </h1>
+          <p className="mt-3 text-gray-600 dark:text-gray-400" data-testid="text-error-message">
+            The post you are looking for does not exist or has moved.
+          </p>
+          <Link
+            href="/blog"
+            className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[#003366] dark:text-sky-300 hover:underline underline-offset-4"
+            data-testid="link-back-to-blog"
+          >
+            <ArrowLeft className="w-4 h-4" /> All posts
+          </Link>
         </div>
       </div>
     );
   }
 
-  if (error || !post) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 py-16">
-        <div className="max-w-4xl mx-auto px-6">
-          <div className="text-center">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-4" data-testid="text-error-heading">
-              Blog Post Not Found
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400 mb-8" data-testid="text-error-message">
-              The blog post you're looking for doesn't exist or has been moved.
-            </p>
-            <Link href="/blog">
-              <a className="inline-flex items-center text-blue-600 dark:text-blue-400 font-medium hover:text-blue-700 dark:hover:text-blue-300 transition-colors duration-200" data-testid="link-back-to-blog">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Blog
-              </a>
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Determine which PDFs to show
   const pdfsToShow = post.pdfs || (post.pdf ? [{ title: "Attached Document", filename: post.pdf }] : []);
+  const showToc = toc.length >= 3;
 
   return (
     <>
       <ReadingProgress />
-      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
-        {/* Hero Section */}
-        <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-          <div className="max-w-4xl mx-auto px-6 py-12">
-            <div className="mb-8">
-              <Link href="/blog">
-                <a className="inline-flex items-center text-blue-600 dark:text-blue-400 font-medium hover:text-blue-700 dark:hover:text-blue-300 transition-colors duration-200 group" data-testid="link-back-to-blog">
-                  <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
-                  Back to Blog
-                </a>
+      <div className="bg-white dark:bg-gray-900">
+        <div className="max-w-6xl mx-auto px-6 py-12 md:py-16">
+          <div className={showToc ? "lg:grid lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-16" : ""}>
+            {/* ===== Article ===== */}
+            <article className="max-w-[46rem] mx-auto lg:mx-0 w-full" data-testid={`blog-post-${post.slug}`}>
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#003366] dark:text-gray-400 dark:hover:text-sky-300 group"
+                data-testid="link-back-to-blog"
+              >
+                <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" /> All posts
               </Link>
-            </div>
 
-            <header>
-              <h1 className="text-2xl md:text-3xl lg:text-4xl font-semibold text-gray-900 dark:text-gray-100 mb-4 leading-snug">
-                {post.title}
-              </h1>
-              
-              <div className="flex flex-wrap items-center gap-6 text-gray-600 dark:text-gray-400 mb-8" data-testid="blog-post-meta">
-                <div className="flex items-center">
-                  <User className="w-4 h-4 mr-2 text-gray-400 dark:text-gray-500" />
-                  <span className="font-medium">{post.author || 'Saurabh Mishra'}</span>
-                </div>
-                <div className="flex items-center">
-                  <Calendar className="w-4 h-4 mr-2 text-gray-400 dark:text-gray-500" />
-                  <time dateTime={new Date(post.publishedAt).toISOString()}>
-                    {new Date(post.publishedAt).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric'
-                    })}
-                  </time>
-                </div>
-                <div className="flex items-center">
-                  <Clock className="w-4 h-4 mr-2 text-gray-400 dark:text-gray-500" />
-                  <span>{post.readTime}</span>
-                </div>
-              </div>
+              <header className="mt-6 mb-10">
+                <h1 className="font-display text-3xl md:text-[2.6rem] font-semibold leading-tight tracking-tight text-gray-900 dark:text-gray-50">
+                  {post.title}
+                </h1>
+                <p className="mt-4 text-sm text-gray-500 dark:text-gray-400" data-testid="blog-post-meta">
+                  {post.author || "Saurabh Mishra"}
+                  <span className="mx-2 text-gray-300 dark:text-gray-600">·</span>
+                  <time dateTime={new Date(post.publishedAt).toISOString()}>{formatDate(post.publishedAt)}</time>
+                  <span className="mx-2 text-gray-300 dark:text-gray-600">·</span>
+                  {post.readTime}
+                </p>
+                {post.tags && post.tags.length > 0 && (
+                  <p className="mt-2 text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">
+                    {post.tags.join("  ·  ")}
+                  </p>
+                )}
+              </header>
 
-              {/* Tags */}
-              {post.tags && post.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-8">
-                  {post.tags.map(tag => (
-                    <span 
-                      key={tag}
-                      className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300"
-                    >
-                      <Tag className="w-3 h-3 mr-1" />
-                      {tag}
-                    </span>
-                  ))}
+              {/* Mobile / tablet: collapsible contents */}
+              {showToc && (
+                <div className="lg:hidden mb-10 rounded-xl border border-gray-200 dark:border-gray-800">
+                  <button
+                    type="button"
+                    onClick={() => setTocOpen((o) => !o)}
+                    aria-expanded={tocOpen}
+                    className="w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300"
+                  >
+                    <span className="inline-flex items-center gap-2"><List className="w-4 h-4" /> Contents</span>
+                    <span className={"transition-transform " + (tocOpen ? "rotate-180" : "")}>▾</span>
+                  </button>
+                  {tocOpen && (
+                    <div className="px-4 pb-4">
+                      <TocList items={toc} active={active} onNavigate={() => setTocOpen(false)} />
+                    </div>
+                  )}
                 </div>
               )}
 
-              {/* Excerpt */}
-              <div className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-600 p-6 rounded-r-lg" data-testid="blog-post-excerpt">
-                <p className="text-lg text-gray-700 dark:text-gray-300 leading-relaxed italic">
-                  {post.excerpt}
-                </p>
+              <div data-testid="blog-post-content">
+                <MarkdownRenderer content={post.content} />
+
+                {typeof window !== "undefined" && pdfsToShow.length > 0 && (
+                  <Suspense
+                    fallback={
+                      <div className="flex justify-center py-8">
+                        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#003366]"></div>
+                      </div>
+                    }
+                  >
+                    <div className="mt-16 space-y-8">
+                      <h2 className="font-display text-2xl font-semibold text-gray-900 dark:text-gray-100">Attached documents</h2>
+                      {pdfsToShow.map((pdf, index) => (
+                        <div key={index} className="pdf-section">
+                          <PDFViewer file={`${import.meta.env.BASE_URL}assets/${pdf.filename}`} title={pdf.title} height="600px" />
+                        </div>
+                      ))}
+                    </div>
+                  </Suspense>
+                )}
               </div>
 
-              {/* PDF badges if present */}
-              {/* {pdfsToShow.length > 0 && (
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {pdfsToShow.map((pdf, idx) => (
-                    <div key={idx} className="inline-flex items-center px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">
-                      <FileText className="w-3 h-3 mr-1" />
-                      {pdf.title}
-                    </div>
-                  ))}
-                </div>
-              )} */}
-            </header>
-          </div>
-        </div>
+              <footer className="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800 space-y-8" data-testid="blog-post-footer">
+                <CiteBox title={post.title} author={post.author || "Saurabh Mishra"} date={post.publishedAt} slug={post.slug} />
+                <Link
+                  href="/blog"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#003366] dark:text-sky-300 group"
+                  data-testid="button-more-posts"
+                >
+                  <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" /> All posts
+                </Link>
+              </footer>
+            </article>
 
-        {/* Article Content */}
-        <article className="max-w-4xl mx-auto px-6 py-12" data-testid={`blog-post-${post.slug}`}>
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-8 md:p-12" data-testid="blog-post-content">
-            <MarkdownRenderer content={post.content} />
-
-            {/* PDF Viewer Section - Multiple PDFs Support */}
-            {typeof window !== "undefined" && pdfsToShow.length > 0 && (
-              <Suspense fallback={
-                <div className="flex justify-center py-8">
-                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-                </div>
-              }>
-                <div className="mt-16 space-y-8">
-                  <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6 pb-3 border-b-2 border-gray-200 dark:border-gray-700">
-                    Attached Documents
-                  </h2>
-                  {pdfsToShow.map((pdf, index) => (
-                    <div key={index} className="pdf-section">
-                      {/* <PDFViewer 
-                        file={`/assets/${pdf.filename}`}
-                        title={pdf.title}
-                        height="600px"
-                      /> */}
-                      <PDFViewer 
-                        file={`${import.meta.env.BASE_URL}assets/${pdf.filename}`}
-                        title={pdf.title}
-                        height="600px"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </Suspense>
+            {/* ===== Desktop: sticky contents ===== */}
+            {showToc && (
+              <aside className="hidden lg:block">
+                <nav className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto" aria-label="On this page">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-3">On this page</p>
+                  <TocList items={toc} active={active} />
+                </nav>
+              </aside>
             )}
           </div>
-        </article>
-
-        {/* Article Footer */}
-        <footer className="max-w-4xl mx-auto px-6 pb-16" data-testid="blog-post-footer">
-          {/* <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 rounded-xl p-8 shadow-sm border border-blue-100 dark:border-gray-600">
-            <div className="flex flex-col md:flex-row items-start md:items-center space-y-6 md:space-y-0 md:space-x-6">
-              <div className="flex-shrink-0">
-                <div className="w-20 h-20 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center text-white text-2xl font-bold">
-                  SM
-                </div>
-              </div>
-              <div className="flex-1">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">About the Author</h3>
-                <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-                  Saurabh Mishra is a PhD candidate in Statistical Genetics at IIT Hyderabad, working on
-                  statistical methods for gene–environment interaction, multi-phenotype association
-                  testing and transcriptome-wide association studies (TWAS).
-                </p>
-                <Link href="/bio">
-                  <a className="inline-flex items-center text-blue-600 dark:text-blue-400 font-medium hover:text-blue-700 dark:hover:text-blue-300 transition-colors duration-200 group" data-testid="link-author-bio">
-                    Learn more about Saurabh
-                    <ArrowLeft className="w-4 h-4 ml-2 rotate-180 group-hover:translate-x-1 transition-transform" />
-                  </a>
-                </Link>
-              </div>
-            </div>
-          </div> */}
-
-          <div className="mt-12 text-center">
-            <Link href="/blog">
-              <a className="inline-flex items-center px-8 py-4 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5" data-testid="button-more-posts">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                More Blog Posts
-              </a>
-            </Link>
-          </div>
-        </footer>
+        </div>
       </div>
     </>
   );
