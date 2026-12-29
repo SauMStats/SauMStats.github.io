@@ -21,7 +21,7 @@ const ROUTINE = [
 
 // Each bar fills from 0 to the goal; when kg >= goal the bar turns green with a ✓
 const LIFTS = [
-  { name: "Squat", kg: 130, goal: 140 },
+  { name: "Squat", kg: 125, goal: 150 },
   { name: "Bench press", kg: 95, goal: 110 },
   { name: "Deadlift", kg: 160, goal: 200 },
 ];
