@@ -125,36 +125,6 @@ export default function Sports() {
               </div>
             </div>
 
-            {/* Running */}
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 p-6 rounded-lg">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Running</h3>
-                <Trophy className="w-6 h-6 text-green-500" />
-              </div>
-              <div className="space-y-2 text-sm text-gray-600 dark:text-gray-300 mb-4">
-                <div className="flex items-center">
-                  <Calendar className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>2-3x (morning runs)</span>
-                </div>
-                <div className="flex items-center">
-                  <MapPin className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>IITH Atheletics Track</span>
-                </div>
-                <div className="flex items-center">
-                  <Target className="w-4 h-4 mr-2 text-academic-blue" />
-                  <span>Fitness</span>
-                </div>
-              </div>
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
-                I enjoy running and jogging 2–3 times a week to support my overall fitness and endurance.
-              </p>
-              <div className="flex flex-wrap gap-2 text-xs">
-                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">5+ kmpw</span>
-                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Fitness</span>    {/* Marathon */}
-                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Running</span>
-              </div>
-            </div>
-
             {/* Badminton */}
             <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 p-6 rounded-lg">
               <div className="flex items-center justify-between mb-4">
@@ -182,6 +152,36 @@ export default function Sports() {
                 <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">High Intensity</span>
                 <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Endurance</span>
                 <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Indoor</span>
+              </div>
+            </div>
+
+            {/* Running */}
+            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 p-6 rounded-lg">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Running</h3>
+                <Trophy className="w-6 h-6 text-green-500" />
+              </div>
+              <div className="space-y-2 text-sm text-gray-600 dark:text-gray-300 mb-4">
+                <div className="flex items-center">
+                  <Calendar className="w-4 h-4 mr-2 text-academic-blue" />
+                  <span>2-3x (morning runs)</span>
+                </div>
+                <div className="flex items-center">
+                  <MapPin className="w-4 h-4 mr-2 text-academic-blue" />
+                  <span>IITH Atheletics Track</span>
+                </div>
+                <div className="flex items-center">
+                  <Target className="w-4 h-4 mr-2 text-academic-blue" />
+                  <span>Fitness</span>
+                </div>
+              </div>
+              <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
+                I enjoy running and jogging 2–3 times a week to support my overall fitness and endurance.
+              </p>
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">5+ kmpw</span>
+                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Fitness</span>    {/* Marathon */}
+                <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">Running</span>
               </div>
             </div>
 
