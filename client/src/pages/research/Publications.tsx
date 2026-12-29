@@ -144,7 +144,7 @@ export default function Publications() {
           <div className="grid md:grid-cols-2 gap-6">
             {/* CHANGED: Added dark:bg-gray-700 dark:border-gray-600 */}
             <a
-              href="https://scholar.google.com"
+              href="https://scholar.google.com/citations?user=QgB8MKAAAAAJ&hl=en"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center p-4 bg-white dark:bg-gray-700 border dark:border-gray-600 rounded-lg hover:shadow-md transition-shadow duration-200"
@@ -161,7 +161,7 @@ export default function Publications() {
             </a>
 
             <a
-              href="https://orcid.org"
+              href="https://orcid.org/0009-0001-3832-4305"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center p-4 bg-white dark:bg-gray-700 border dark:border-gray-600 rounded-lg hover:shadow-md transition-shadow duration-200"

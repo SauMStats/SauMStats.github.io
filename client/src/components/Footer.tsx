@@ -1,4 +1,4 @@
-import { SiOrcid, SiGooglescholar, SiLinkedin, SiGithub, SiX, SiInstagram } from "react-icons/si";
+import { SiOrcid, SiGooglescholar, SiLinkedin, SiGithub } from "react-icons/si";
 
 export default function Footer() {
   return (
@@ -12,7 +12,9 @@ export default function Footer() {
           {/* Social Media Icons */}
           <div className="flex justify-center space-x-6 mb-8">
             <a 
-              href="https://orcid.org/0000-0000-0000-0000" 
+              href="https://orcid.org/0009-0001-3832-4305"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-gray-400 dark:text-gray-500 hover:text-green-600 dark:hover:text-green-400 transition-colors duration-200" 
               aria-label="ORCID"
               data-testid="link-orcid"
@@ -21,7 +23,9 @@ export default function Footer() {
             </a>
             
             <a 
-              href="https://scholar.google.com" 
+              href="https://scholar.google.com/citations?user=QgB8MKAAAAAJ&hl=en"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-gray-400 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200" 
               aria-label="Google Scholar"
               data-testid="link-google-scholar"
@@ -30,7 +34,9 @@ export default function Footer() {
             </a>
             
             <a 
-              href="https://www.linkedin.com/in/saurabh-mishra-814970240/" 
+              href="https://www.linkedin.com/in/saurabh-mishra-814970240/"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-gray-400 dark:text-gray-500 hover:text-blue-700 dark:hover:text-blue-400 transition-colors duration-200" 
               aria-label="LinkedIn"
               data-testid="link-linkedin"
@@ -39,31 +45,16 @@ export default function Footer() {
             </a>
             
             <a 
-              href="https://github.com/SauMStats" 
-              className="text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 transition-colors duration-200" 
+              href="https://github.com/SauMStats"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 transition-colors duration-200"
               aria-label="GitHub"
               data-testid="link-github"
             >
               <SiGithub className="w-6 h-6" />
             </a>
-            
-            <a 
-              href="https://saumstats.github.io/saurabhmishra/" 
-              className="text-gray-400 dark:text-gray-500 hover:text-black dark:hover:text-gray-100 transition-colors duration-200" 
-              aria-label="Twitter"
-              data-testid="link-twitter"
-            >
-              <SiX className="w-6 h-6" />
-            </a>
-            
-            <a 
-              href="https://saumstats.github.io/saurabhmishra/" 
-              className="text-gray-400 dark:text-gray-500 hover:text-pink-600 dark:hover:text-pink-400 transition-colors duration-200" 
-              aria-label="Instagram"
-              data-testid="link-instagram"
-            >
-              <SiInstagram className="w-6 h-6" />
-            </a>
+            {/* REMOVED (29 Dec 2026): X and Instagram icons — they pointed to a non-existent page */}
           </div>
 
           {/* Copyright and Additional Info */}

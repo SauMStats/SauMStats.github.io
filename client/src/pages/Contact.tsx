@@ -33,7 +33,8 @@ export default function Contact() {
                   <Mail className="w-6 h-6 text-academic-blue mr-4" />
                   <div>
                     <h3 className="font-semibold text-gray-900 dark:text-white">Email</h3>
-                    <a href="mailto:saurabh.mishra@iith.ac.in" className="text-academic-blue hover:text-blue-700 transition-colors duration-200">
+                    {/* CHANGED (29 Dec 2026): mailto now matches the displayed address (same as CV) */}
+                    <a href="mailto:saurabh.iith.stats@gmail.com" className="text-academic-blue hover:text-blue-700 transition-colors duration-200">
                       saurabh.iith.stats@gmail.com
                     </a>
                   </div>
@@ -95,15 +96,15 @@ export default function Contact() {
 
               {/* Research Interests */}
               <div className="bg-academic-light dark:bg-gray-700 p-6 rounded-lg" data-testid="section-collaboration">
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-3">I am particularly interested in collaborations involving:</h3>
+                {/* CHANGED (29 Dec 2026): list aligned with CV research interests */}
+                <h3 className="font-semibold text-gray-900 dark:text-white mb-3">Research interests</h3>
                 <ul className="text-gray-600 dark:text-gray-300 text-sm space-y-1">
-                  <li>• Statistical Genetics & GWAS Methodology</li>
-                  <li>• Transcriptome-Wide Association Studies</li>
-                  <li>• Gene-Environment Interaction Analysis</li>
-                  <li>• Machine Learning in Biostatistics</li>
-                  <li>• Causal Inference Methods</li>
-                  <li>• Large-Scale Biological Data Analysis</li>
-                  <li>• Talks & Conference Presentations</li>
+                  <li>• Statistical genetics of complex traits</li>
+                  <li>• Gene–environment (G×E) interaction</li>
+                  <li>• Multi-phenotype association testing</li>
+                  <li>• Variance QTLs and phenotypic plasticity</li>
+                  <li>• Multi-ancestry TWAS</li>
+                  <li>• Biobank-scale genetic analysis</li>
                 </ul>
               </div>
             </div>
