@@ -7,11 +7,12 @@ export default function TA() {
         <div className="text-center mb-16">
           {/* CHANGED (29 Dec 2026): serif title, matching the redesigned pages */}
           <h1 className="font-display text-4xl md:text-5xl font-semibold tracking-tight text-gray-900 dark:text-gray-50 mb-6">
-            Graduate Teaching Assistantships
+            {/* CHANGED (29 Dec 2026): dropped "Graduate" and the subtitle */}
+            Teaching Assistantships
           </h1>
-          <p className="text-xl text-academic-gray dark:text-gray-400">
+          {/* <p className="text-xl text-academic-gray dark:text-gray-400">
             Supporting undergraduate and postgraduate instruction in mathematics and statistics
-          </p>
+          </p> */}
         </div>
 
         {/* Overview */}
