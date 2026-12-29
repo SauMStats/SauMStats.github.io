@@ -65,6 +65,10 @@ export default function Sports() {
                 <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
                   Personal Records (PRs)
                 </h3>
+                {/* ADDED (29 Dec 2026): body weight, right-aligned and muted */}
+                <span className="ml-auto text-sm font-normal text-gray-400 dark:text-gray-500">
+                  BW: 76 kg
+                </span>
               </div>
 
               <div className="space-y-4 text-sm text-gray-600 dark:text-gray-300">
@@ -79,11 +83,6 @@ export default function Sports() {
                 <div className="flex justify-between">
                   <span>🔩 Deadlift</span>
                   <span className="font-semibold text-academic-blue">160 kg</span>
-                </div>
-                {/* ADDED (29 Dec 2026): body weight */}
-                <div className="flex justify-between pt-3 border-t border-gray-200 dark:border-gray-700">
-                  <span>⚖️ Body weight</span>
-                  <span className="font-semibold text-academic-blue">75 kg</span>
                 </div>
               </div>
             </div>
