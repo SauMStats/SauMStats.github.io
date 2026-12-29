@@ -1,4 +1,5 @@
-import { Mail, MapPin, Phone, Linkedin, Github } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
+import { SiGooglescholar, SiOrcid, SiGithub, SiLinkedin } from "react-icons/si";
 
 export default function Contact() {
 
@@ -66,7 +67,31 @@ export default function Contact() {
                 </div> */}
               </div>
 
-              {/* Social Links */}
+              {/* ADDED (29 Dec 2026): academic profiles (moved here from the old footer block) */}
+              <div>
+                <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Profiles</h3>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {[
+                    { label: "Google Scholar", href: "https://scholar.google.com/citations?user=QgB8MKAAAAAJ&hl=en", Icon: SiGooglescholar },
+                    { label: "ORCID", href: "https://orcid.org/0009-0001-3832-4305", Icon: SiOrcid },
+                    { label: "GitHub", href: "https://github.com/SauMStats", Icon: SiGithub },
+                    { label: "LinkedIn", href: "https://www.linkedin.com/in/saurabh-mishra-814970240/", Icon: SiLinkedin },
+                  ].map(({ label, href, Icon }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-3 px-4 py-3 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-[#003366] hover:text-[#003366] dark:hover:border-sky-400 dark:hover:text-sky-300 transition-colors"
+                    >
+                      <Icon className="w-5 h-5" />
+                      <span className="text-sm font-medium">{label}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              {/* Social Links (old, kept for reference) */}
               {/* <div>
                 <h3 className="font-semibold text-gray-900 dark:text-white mb-4" data-testid="text-social-heading">Connect Online</h3>
                 <div className="flex space-x-4">
