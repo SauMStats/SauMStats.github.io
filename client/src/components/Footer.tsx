@@ -64,7 +64,8 @@ export default function Footer() {
             </p>
             <p className="text-gray-400 dark:text-gray-500 text-xs mt-2" data-testid="text-updated">
               {/* Built with GitHub Pages • Last updated November 2023 */}
-              Built with GitHub Pages • Last updated {new Date().toLocaleString('default', { month: 'long', year: 'numeric' })}
+              {/* CHANGED (29 Dec 2026): shows the date of the last commit, not today's date */}
+              Last updated {new Date(__LAST_UPDATED__).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
             </p>
           </div>
         </div>

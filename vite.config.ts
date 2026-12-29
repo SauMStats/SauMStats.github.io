@@ -44,9 +44,22 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 import markdownBlogPlugin from "./client/src/plugins/vite-plugin-markdown-blog";
+import { execSync } from "child_process";
+
+// ADDED (29 Dec 2026): "Last updated" in the footer = date of the latest git commit
+function lastCommitDate(): string {
+  try {
+    return execSync("git log -1 --format=%cI").toString().trim();
+  } catch {
+    return new Date().toISOString();
+  }
+}
 
 export default defineConfig({
   base: "/",
+  define: {
+    __LAST_UPDATED__: JSON.stringify(lastCommitDate()),
+  },
   plugins: [
     markdownBlogPlugin(),  // The plugin for blog 12th feb
     react(),
