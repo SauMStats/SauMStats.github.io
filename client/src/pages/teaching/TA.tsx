@@ -5,7 +5,8 @@ export default function TA() {
 
         {/* Header */}
         <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100 mb-6">
+          {/* CHANGED (29 Dec 2026): serif title, matching the redesigned pages */}
+          <h1 className="font-display text-4xl md:text-5xl font-semibold tracking-tight text-gray-900 dark:text-gray-50 mb-6">
             Graduate Teaching Assistantships
           </h1>
           <p className="text-xl text-academic-gray dark:text-gray-400">
@@ -97,10 +98,27 @@ export default function TA() {
           <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
             Teaching Interests
           </h2>
-          <p className="text-gray-600 dark:text-gray-300">
+          {/* CHANGED (29 Dec 2026): interests as tags instead of a sentence */}
+          {/* <p className="text-gray-600 dark:text-gray-300">
             Probability theory, statistical inference, Bayesian methods,
             multivariate analysis, and applied statistical modeling.
-          </p>
+          </p> */}
+          <div className="flex flex-wrap gap-2">
+            {[
+              "Probability theory",
+              "Statistical inference",
+              "Bayesian methods",
+              "Multivariate analysis",
+              "Applied statistical modelling",
+            ].map((t) => (
+              <span
+                key={t}
+                className="rounded-full border border-gray-200 dark:border-gray-700 px-3.5 py-1.5 text-sm text-gray-700 dark:text-gray-300 transition-colors hover:border-[#003366]/40 hover:text-[#003366] dark:hover:border-sky-400/40 dark:hover:text-sky-300"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
         </section>
 
       </div>
