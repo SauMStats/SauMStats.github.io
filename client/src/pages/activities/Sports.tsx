@@ -19,12 +19,12 @@ const ROUTINE = [
   { label: "Focus", value: "Strength & consistency" },
 ];
 
+// Each bar fills from 0 to the goal; when kg >= goal the bar turns green with a ✓
 const LIFTS = [
-  { name: "Squat", kg: 130 },
-  { name: "Bench press", kg: 95 },
-  { name: "Deadlift", kg: 160 },
+  { name: "Squat", kg: 130, goal: 140 },
+  { name: "Bench press", kg: 95, goal: 110 },
+  { name: "Deadlift", kg: 160, goal: 200 },
 ];
-const BAR_MAX = 200; // kg at full bar width
 
 type Sport = {
   name: string;
@@ -136,38 +136,48 @@ function PRCard() {
     <div ref={ref} className={CARD}>
       <div className="flex items-center gap-3 mb-5">
         <IconBadge Icon={Activity} />
-        <h3 className="font-display text-lg font-semibold text-gray-900 dark:text-gray-100">Personal records</h3>
+        <h3 className="font-display text-lg font-semibold text-gray-900 dark:text-gray-100">PRs &amp; goals</h3>
         <span className="ml-auto text-sm text-gray-400 dark:text-gray-500">BW: {BODY_WEIGHT} kg</span>
       </div>
 
-      <div className="space-y-4">
-        {LIFTS.map((l, i) => (
-          <div key={l.name}>
-            <div className="flex items-baseline justify-between text-sm mb-1.5">
-              <span className="text-gray-700 dark:text-gray-300">{l.name}</span>
-              <span>
-                <span className="font-semibold text-gray-900 dark:text-gray-100 tabular-nums">
-                  <CountUp to={l.kg} inView={inView} /> kg
+      <div className="space-y-5">
+        {LIFTS.map((l, i) => {
+          const done = l.kg >= l.goal;
+          const pct = Math.min(100, (l.kg / l.goal) * 100);
+          return (
+            <div key={l.name}>
+              <div className="flex items-baseline justify-between text-sm mb-2">
+                <span className="text-gray-700 dark:text-gray-300">
+                  {l.name}
+                  {done && <span className="ml-1.5 text-emerald-600 dark:text-emerald-400">✓</span>}
                 </span>
-                <span className="ml-2 text-xs text-gray-400 dark:text-gray-500 tabular-nums">
-                  {(l.kg / BODY_WEIGHT).toFixed(2)}× BW
+                <span className="tabular-nums">
+                  <span className="font-semibold text-gray-900 dark:text-gray-100">
+                    <CountUp to={l.kg} inView={inView} />
+                  </span>
+                  <span className="text-gray-400 dark:text-gray-500"> / {l.goal} kg</span>
                 </span>
-              </span>
+              </div>
+              <div className="h-2.5 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                <motion.div
+                  className={
+                    "h-full rounded-full " +
+                    (done
+                      ? "bg-emerald-500 dark:bg-emerald-400"
+                      : "bg-gradient-to-r from-[#7aa6d6] to-[#003366] dark:from-sky-700 dark:to-sky-300")
+                  }
+                  initial={{ width: reduce ? `${pct}%` : 0 }}
+                  animate={inView ? { width: `${pct}%` } : undefined}
+                  transition={{ duration: 1.2, delay: i * 0.12, ease: [0.2, 0.7, 0.2, 1] }}
+                />
+              </div>
             </div>
-            <div className="h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
-              <motion.div
-                className="h-full rounded-full bg-gradient-to-r from-[#7aa6d6] to-[#003366] dark:from-sky-700 dark:to-sky-300"
-                initial={{ width: reduce ? `${(l.kg / BAR_MAX) * 100}%` : 0 }}
-                animate={inView ? { width: `${(l.kg / BAR_MAX) * 100}%` } : undefined}
-                transition={{ duration: 1.2, delay: i * 0.12, ease: [0.2, 0.7, 0.2, 1] }}
-              />
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="mt-5 pt-4 border-t border-gray-100 dark:border-gray-800 flex items-baseline justify-between text-sm">
-        <span className="text-gray-500 dark:text-gray-400">Total (squat + bench + deadlift)</span>
+        <span className="text-gray-500 dark:text-gray-400">Total</span>
         <span className="font-semibold text-[#003366] dark:text-sky-300 tabular-nums">
           <CountUp to={total} inView={inView} /> kg
         </span>
