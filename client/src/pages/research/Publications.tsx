@@ -1,205 +1,487 @@
-import { ExternalLink, Code } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Link } from "wouter";
+import { motion, useReducedMotion } from "framer-motion";
+import { ExternalLink, Github, BookOpen, Quote, Copy, Check, ChevronDown } from "lucide-react";
+
+// CHANGED (29 Dec 2026): data-driven list in the new site style.
+// To add a paper: add an entry to PAPERS (and its BibTeX to client/public/publications.bib).
+type Status = "Published" | "Preprint" | "Under review" | "Under revision";
+type Paper = {
+  year: string;
+  title: string;
+  authors: string[]; // first entry that equals ME is shown in bold
+  venue?: string;
+  status: Status;
+  keyResult: string;
+  summary?: string;
+  links: { label: string; href: string; kind: "doi" | "code" | "blog" }[];
+  bibtex?: string;
+};
+
+const ME = "Saurabh Mishra";
+
+const PAPERS: Paper[] = [
+  {
+    year: "2025",
+    title: "A Multi-Phenotype Approach to Joint Testing of Main Genetic and Gene–Environment Interaction Effects",
+    authors: [ME, "Arunabha Majumdar"],
+    venue: "Statistics in Medicine 44(20–22), e70253",
+    status: "Published",
+    keyResult:
+      "Joint test of genetic main and G×E effects across correlated phenotypes; finds UK Biobank lipid loci missed by single-phenotype tests.",
+    summary:
+      "A framework for jointly testing genetic main effects and G×E interaction effects across multiple correlated phenotypes, using general linear hypothesis testing, GEE and seemingly unrelated regressions. Applied to UK Biobank lipid traits with sleep-related exposures, it identified loci not detected by single-phenotype or marginal tests. Implemented in the R package MvGGE.",
+    links: [
+      { label: "DOI", href: "https://doi.org/10.1002/sim.70253", kind: "doi" },
+      { label: "Code", href: "https://github.com/saumstats/MvGGE", kind: "code" },
+      { label: "Blog", href: "/blog/gene-environment-interaction-basics#two-directions-from-my-own-work", kind: "blog" },
+    ],
+    bibtex: `@article{mishra2025multiphenotype,
+  author  = {Mishra, Saurabh and Majumdar, Arunabha},
+  title   = {A Multi-Phenotype Approach to Joint Testing of Main Genetic and Gene--Environment Interaction Effects},
+  journal = {Statistics in Medicine},
+  year    = {2025},
+  volume  = {44},
+  number  = {20--22},
+  pages   = {e70253},
+  doi     = {10.1002/sim.70253}
+}`,
+  },
+  {
+    year: "2026",
+    title: "Testing for Gene–Environment (G×E) Interaction Using P-value Aggregation Identifies Many G×E Loci",
+    authors: [ME, "R. R. Patra", "A. S. Reddy", "Abhijit Mandal", "Arunabha Majumdar"],
+    venue: "bioRxiv (2026), under review",
+    status: "Preprint",
+    keyResult: "82 G×E loci for HbA1c with smoking in UK Biobank, compared with 24 from the standard additive test.",
+    summary:
+      "GETAP is a genome-wide G×E test that combines tests under additive, dominant and recessive genetic models by Cauchy p-value aggregation, so that power is retained when the true genetic model is not additive. In UK Biobank, GETAP identified 82 independent G×E loci for HbA1c with cumulative smoking exposure at 5% FDR, compared with 24 loci for the standard additive-model test.",
+    links: [
+      { label: "bioRxiv", href: "https://doi.org/10.64898/2026.02.24.707798", kind: "doi" },
+      { label: "Blog", href: "/blog/gene-environment-interaction-basics#two-directions-from-my-own-work", kind: "blog" },
+    ],
+    bibtex: `@article{mishra2026getap,
+  author  = {Mishra, Saurabh and Patra, R. R. and Reddy, A. S. and Mandal, Abhijit and Majumdar, Arunabha},
+  title   = {Testing for Gene--Environment ({G}$\\times\${E}) Interaction Using P-value Aggregation Identifies Many {G}$\\times\${E} Loci},
+  journal = {bioRxiv},
+  year    = {2026},
+  doi     = {10.64898/2026.02.24.707798},
+  note    = {Preprint}
+}`,
+  },
+  {
+    year: "2026",
+    title: "Variance Quantitative Trait Loci in Human Genetics: A Framework for Gene–Environment Interaction and Phenotypic Plasticity",
+    authors: [ME, "Arunabha Majumdar"],
+    status: "Under revision",
+    keyResult: "A framework relating variance QTLs (vQTLs) to G×E interaction and phenotypic plasticity.",
+    links: [],
+  },
+];
+
+const STATUS_STYLE: Record<Status, { edge: string; pill: string }> = {
+  Published: {
+    edge: "border-l-blue-500 dark:border-l-blue-400",
+    pill: "bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
+  },
+  Preprint: {
+    edge: "border-l-yellow-400 dark:border-l-yellow-500",
+    pill: "bg-yellow-50 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
+  },
+  "Under review": {
+    edge: "border-l-yellow-400 dark:border-l-yellow-500",
+    pill: "bg-yellow-50 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
+  },
+  "Under revision": {
+    edge: "border-l-yellow-400 dark:border-l-yellow-500",
+    pill: "bg-yellow-50 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
+  },
+};
+
+const LINK_ICON = { doi: ExternalLink, code: Github, blog: BookOpen };
+
+function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      initial={reduce ? false : { opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.5, delay, ease: [0.2, 0.7, 0.2, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+const chip =
+  "inline-flex items-center gap-1.5 rounded-full border border-gray-200 dark:border-gray-700 px-3 py-1 text-xs font-medium " +
+  "text-gray-700 dark:text-gray-300 transition-colors hover:border-[#003366]/40 hover:text-[#003366] dark:hover:border-sky-400/40 dark:hover:text-sky-300";
+
+function PaperEntry({ paper }: { paper: Paper }) {
+  const [open, setOpen] = useState<"summary" | "cite" | null>(null);
+  const [copied, setCopied] = useState(false);
+  const style = STATUS_STYLE[paper.status];
+
+  const copy = async () => {
+    if (!paper.bibtex) return;
+    try {
+      await navigator.clipboard.writeText(paper.bibtex);
+    } catch {
+      const t = document.createElement("textarea");
+      t.value = paper.bibtex;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand("copy");
+      document.body.removeChild(t);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const toggle = (what: "summary" | "cite") => setOpen((o) => (o === what ? null : what));
+
+  return (
+    <div className="grid sm:grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 gap-y-1">
+      <div className="pt-6 text-sm font-medium tabular-nums text-gray-400 dark:text-gray-500">{paper.year}</div>
+      <article
+        className={
+          "rounded-2xl border border-gray-200 dark:border-gray-800 border-l-4 bg-white dark:bg-gray-900 p-6 md:p-7 " +
+          "transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg " +
+          style.edge
+        }
+      >
+        <span className={"inline-block rounded-full px-2.5 py-0.5 text-[0.7rem] font-semibold " + style.pill}>
+          {paper.status}
+        </span>
+        <h2 className="font-display mt-3 text-lg md:text-xl font-semibold leading-snug text-gray-900 dark:text-gray-100">
+          {paper.title}
+        </h2>
+        <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+          {paper.authors.map((a, i) => (
+            <span key={a}>
+              {i > 0 && ", "}
+              {a === ME ? <span className="font-semibold text-gray-900 dark:text-gray-100">{a}</span> : a}
+            </span>
+          ))}
+        </p>
+        {paper.venue && <p className="mt-1 text-sm italic text-gray-500 dark:text-gray-500">{paper.venue}</p>}
+
+        <p className="mt-4 text-[0.97rem] leading-relaxed text-gray-700 dark:text-gray-300">{paper.keyResult}</p>
+
+        <div className={(paper.links.length || paper.bibtex || paper.summary ? "mt-5 " : "") + "flex flex-wrap gap-2"}>
+          {paper.links.map((l) => {
+            const Icon = LINK_ICON[l.kind];
+            return l.href.startsWith("/") ? (
+              <Link key={l.label} href={l.href} className={chip}>
+                <Icon className="h-3.5 w-3.5" />
+                {l.label}
+              </Link>
+            ) : (
+              <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className={chip}>
+                <Icon className="h-3.5 w-3.5" />
+                {l.label}
+              </a>
+            );
+          })}
+          {paper.bibtex && (
+            <button type="button" onClick={() => toggle("cite")} aria-expanded={open === "cite"} className={chip}>
+              <Quote className="h-3.5 w-3.5" />
+              Cite
+            </button>
+          )}
+          {paper.summary && (
+            <button type="button" onClick={() => toggle("summary")} aria-expanded={open === "summary"} className={chip}>
+              Summary
+              <ChevronDown className={"h-3.5 w-3.5 transition-transform " + (open === "summary" ? "rotate-180" : "")} />
+            </button>
+          )}
+        </div>
+
+        {open === "summary" && paper.summary && (
+          <p className="mt-4 border-t border-gray-100 dark:border-gray-800 pt-4 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+            {paper.summary}
+          </p>
+        )}
+
+        {open === "cite" && paper.bibtex && (
+          <div className="mt-4 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between px-4 py-2 border-b border-gray-200 dark:border-gray-700">
+              <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">BibTeX</span>
+              <button
+                type="button"
+                onClick={copy}
+                className={
+                  "inline-flex items-center gap-1.5 text-xs font-medium transition-colors " +
+                  (copied ? "text-green-600 dark:text-green-400" : "text-[#003366] dark:text-sky-300 hover:underline")
+                }
+              >
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+            <pre className="overflow-x-auto px-4 py-3 text-xs leading-relaxed text-gray-700 dark:text-gray-300">
+              {paper.bibtex}
+            </pre>
+          </div>
+        )}
+      </article>
+    </div>
+  );
+}
 
 export default function Publications() {
   return (
-    /* CHANGED: Added dark:bg-gray-900 */
-    <div className="min-h-screen bg-white dark:bg-gray-900 py-16">
+    <div className="min-h-screen bg-white dark:bg-gray-900 py-16 md:py-20">
       <div className="max-w-4xl mx-auto px-6">
-
-        {/* Header */}
-        <div className="text-center mb-16">
-          {/* CHANGED: Added dark:text-gray-100 */}
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+        <Reveal>
+          <h1 className="font-display text-4xl md:text-5xl font-semibold tracking-tight text-gray-900 dark:text-gray-50">
             Publications
           </h1>
-          {/* CHANGED: Added dark:text-gray-400 */}
-          <p className="text-xl text-academic-gray dark:text-gray-400">
-            Journal articles, preprints and manuscripts
-          </p>
-        </div>
+        </Reveal>
 
-        {/* Publications */}
-        <section className="space-y-8">
-
-          {/* Published Paper */}
-          {/* CHANGED: Added dark:bg-gray-800 dark:border-gray-700 */}
-          <div className="bg-academic-light dark:bg-gray-800 border-l-4 border-academic-blue dark:border-gray-700 p-8 rounded-r-lg">
-
-            {/* CHANGED: Added dark:text-gray-100 */}
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
-              A Multi-Phenotype Approach to Joint Testing of Main Genetic and
-              Gene–Environment Interaction Effects
-            </h2>
-
-            {/* CHANGED: Added dark:text-gray-400 */}
-            <p className="text-academic-gray dark:text-gray-400 mb-2">
-              <span className="font-medium">Saurabh Mishra</span>, Arunabha Majumdar
-            </p>
-
-            {/* CHANGED: Added dark:text-gray-500 */}
-            <p className="text-sm text-gray-500 dark:text-gray-500 mb-1">
-              <em>
-                Statistics in Medicine, Volume 44, Issues 20–22 (2025), e70253
-              </em>
-            </p>
-
-            {/* Journal badge */}
-            <span className="inline-block px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs rounded-full mb-4">
-              Published
-            </span>
-
-            {/* CHANGED: Added dark:text-gray-300 */}
-            <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
-              {/* CHANGED (29 Dec 2026): description aligned with CV wording */}
-              A framework for jointly testing genetic main effects and G×E interaction
-              effects across multiple correlated phenotypes, using general linear
-              hypothesis testing, GEE and seemingly unrelated regressions. Applied to
-              UK Biobank lipid traits with sleep-related exposures, it identified loci
-              not detected by single-phenotype or marginal tests. Implemented in the
-              R package MvGGE.
-            </p>
-
-            {/* Links */}
-            <div className="flex flex-wrap gap-6 text-sm">
-              <a
-                href="https://doi.org/10.1002/sim.70253"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center text-academic-blue hover:text-blue-700 transition-colors duration-200"
-              >
-                <ExternalLink className="w-4 h-4 mr-1" />
-                DOI
-              </a>
-
-              <a
-                href="https://scholar.googleusercontent.com/scholar.bib?q=info:oGwl1mZ_SM0J:scholar.google.com/&output=citation&scisdr=Cn1nDsW2EJWSxRaAc1c:AHkA5jQAAAAAaYSGa1eNsS9e-idGyLnvssJzybE&scisig=AHkA5jQAAAAAaYSGa4F-P4rCtnWNt4xsjUq0zGQ&scisf=4&ct=citation&cd=-1&hl=en"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center text-academic-blue hover:text-blue-700 transition-colors duration-200"
-              >
-                <Code className="w-4 h-4 mr-1" />
-                BibTeX
-              </a>
-            </div>
-          </div>
-
-          {/* Preprint - GETAP */}
-          <div className="bg-yellow-50 dark:bg-yellow-900/10 border-l-4 border-yellow-400 dark:border-yellow-600 p-8 rounded-r-lg">
-
-            {/* CHANGED (29 Dec 2026): title and full author list corrected to match the preprint / CV */}
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
-              Testing for Gene–Environment (G×E) Interaction Using P-value Aggregation
-              Identifies Many G×E Loci
-            </h2>
-
-            <p className="text-academic-gray dark:text-gray-400 mb-2">
-              <span className="font-medium">Saurabh Mishra</span>, R. R. Patra, A. S. Reddy,
-              Abhijit Mandal, Arunabha Majumdar
-            </p>
-
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
-              <em>bioRxiv (2026), under review</em>
-            </p>
-
-            {/* Preprint badge */}
-            <span className="inline-block px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300 text-xs rounded-full mb-4">
-              Preprint
-            </span>
-
-            <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
-              GETAP is a genome-wide G×E test that combines tests under additive, dominant
-              and recessive genetic models by Cauchy p-value aggregation, so that power is
-              retained when the true genetic model is not additive. In UK Biobank, GETAP
-              identified 82 independent G×E loci for HbA1c with cumulative smoking exposure
-              at 5% FDR, compared with 24 loci for the standard additive-model test.
-            </p>
-
-            {/* Links */}
-            <div className="flex flex-wrap gap-6 text-sm">
-              <a
-                href="https://doi.org/10.64898/2026.02.24.707798"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center text-academic-blue hover:text-blue-700 transition-colors duration-200"
-              >
-                <ExternalLink className="w-4 h-4 mr-1" />
-                bioRxiv
-              </a>
-            </div>
-          </div>
-
-          {/* ADDED (29 Dec 2026): vQTL manuscript (under revision, from CV) */}
-          <div className="bg-yellow-50 dark:bg-yellow-900/10 border-l-4 border-yellow-400 dark:border-yellow-600 p-8 rounded-r-lg">
-
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
-              Variance Quantitative Trait Loci in Human Genetics: A Framework for
-              Gene–Environment Interaction and Phenotypic Plasticity
-            </h2>
-
-            <p className="text-academic-gray dark:text-gray-400 mb-2">
-              <span className="font-medium">Saurabh Mishra</span>, Arunabha Majumdar
-            </p>
-
-            <span className="inline-block px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300 text-xs rounded-full mb-4">
-              Under revision
-            </span>
-
-            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-              A framework paper on variance QTLs (vQTLs) in human genetics, relating them to
-              G×E interaction and phenotypic plasticity.
-            </p>
-          </div>
-
+        <section className="mt-10 space-y-6">
+          {PAPERS.map((p, i) => (
+            <Reveal key={p.title} delay={i * 0.05}>
+              <PaperEntry paper={p} />
+            </Reveal>
+          ))}
         </section>
 
-        {/* External Profiles */}
-        {/* CHANGED: Added dark:bg-gray-800 */}
-        <section className="mt-16 bg-academic-light dark:bg-gray-800 rounded-xl p-8">
-          {/* CHANGED: Added dark:text-gray-100 */}
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-6">
-            Academic Profiles
-          </h2>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            {/* CHANGED: Added dark:bg-gray-700 dark:border-gray-600 */}
+        <Reveal>
+          <p className="mt-12 text-sm text-gray-500 dark:text-gray-400">
+            Full list on{" "}
             <a
               href="https://scholar.google.com/citations?user=QgB8MKAAAAAJ&hl=en"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center p-4 bg-white dark:bg-gray-700 border dark:border-gray-600 rounded-lg hover:shadow-md transition-shadow duration-200"
+              className="font-medium text-[#003366] dark:text-sky-300 hover:underline"
             >
-              <ExternalLink className="w-6 h-6 text-blue-600 mr-4" />
-              <div>
-                {/* CHANGED: Added dark:text-gray-100 */}
-                <h3 className="font-semibold text-gray-900 dark:text-gray-100">Google Scholar</h3>
-                {/* CHANGED: Added dark:text-gray-300 */}
-                <p className="text-gray-600 dark:text-gray-300 text-sm">
-                  Citation metrics and publications
-                </p>
-              </div>
-            </a>
-
+              Google Scholar
+            </a>{" "}
+            ·{" "}
             <a
               href="https://orcid.org/0009-0001-3832-4305"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center p-4 bg-white dark:bg-gray-700 border dark:border-gray-600 rounded-lg hover:shadow-md transition-shadow duration-200"
+              className="font-medium text-[#003366] dark:text-sky-300 hover:underline"
             >
-              <ExternalLink className="w-6 h-6 text-green-600 mr-4" />
-              <div>
-                <h3 className="font-semibold text-gray-900 dark:text-gray-100">ORCID</h3>
-                <p className="text-gray-600 dark:text-gray-300 text-sm">
-                  Persistent researcher identifier
-                </p>
-              </div>
+              ORCID
+            </a>{" "}
+            ·{" "}
+            <a href="/publications.bib" download className="font-medium text-[#003366] dark:text-sky-300 hover:underline">
+              BibTeX (all)
             </a>
-          </div>
-        </section>
-
+          </p>
+        </Reveal>
       </div>
     </div>
   );
 }
+
+// ===== PREVIOUS VERSION (before 29 Dec 2026 redesign), kept for reference =====
+// import { ExternalLink, Code } from "lucide-react";
+//
+// export default function Publications() {
+//   return (
+//     /* CHANGED: Added dark:bg-gray-900 */
+//     <div className="min-h-screen bg-white dark:bg-gray-900 py-16">
+//       <div className="max-w-4xl mx-auto px-6">
+//
+//         {/* Header */}
+//         <div className="text-center mb-16">
+//           {/* CHANGED: Added dark:text-gray-100 */}
+//           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+//             Publications
+//           </h1>
+//           {/* CHANGED: Added dark:text-gray-400 */}
+//           <p className="text-xl text-academic-gray dark:text-gray-400">
+//             Journal articles, preprints and manuscripts
+//           </p>
+//         </div>
+//
+//         {/* Publications */}
+//         <section className="space-y-8">
+//
+//           {/* Published Paper */}
+//           {/* CHANGED: Added dark:bg-gray-800 dark:border-gray-700 */}
+//           <div className="bg-academic-light dark:bg-gray-800 border-l-4 border-academic-blue dark:border-gray-700 p-8 rounded-r-lg">
+//
+//             {/* CHANGED: Added dark:text-gray-100 */}
+//             <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+//               A Multi-Phenotype Approach to Joint Testing of Main Genetic and
+//               Gene–Environment Interaction Effects
+//             </h2>
+//
+//             {/* CHANGED: Added dark:text-gray-400 */}
+//             <p className="text-academic-gray dark:text-gray-400 mb-2">
+//               <span className="font-medium">Saurabh Mishra</span>, Arunabha Majumdar
+//             </p>
+//
+//             {/* CHANGED: Added dark:text-gray-500 */}
+//             <p className="text-sm text-gray-500 dark:text-gray-500 mb-1">
+//               <em>
+//                 Statistics in Medicine, Volume 44, Issues 20–22 (2025), e70253
+//               </em>
+//             </p>
+//
+//             {/* Journal badge */}
+//             <span className="inline-block px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs rounded-full mb-4">
+//               Published
+//             </span>
+//
+//             {/* CHANGED: Added dark:text-gray-300 */}
+//             <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
+//               {/* CHANGED (29 Dec 2026): description aligned with CV wording */}
+//               A framework for jointly testing genetic main effects and G×E interaction
+//               effects across multiple correlated phenotypes, using general linear
+//               hypothesis testing, GEE and seemingly unrelated regressions. Applied to
+//               UK Biobank lipid traits with sleep-related exposures, it identified loci
+//               not detected by single-phenotype or marginal tests. Implemented in the
+//               R package MvGGE.
+//             </p>
+//
+//             {/* Links */}
+//             <div className="flex flex-wrap gap-6 text-sm">
+//               <a
+//                 href="https://doi.org/10.1002/sim.70253"
+//                 target="_blank"
+//                 rel="noopener noreferrer"
+//                 className="flex items-center text-academic-blue hover:text-blue-700 transition-colors duration-200"
+//               >
+//                 <ExternalLink className="w-4 h-4 mr-1" />
+//                 DOI
+//               </a>
+//
+//               <a
+//                 href="https://scholar.googleusercontent.com/scholar.bib?q=info:oGwl1mZ_SM0J:scholar.google.com/&output=citation&scisdr=Cn1nDsW2EJWSxRaAc1c:AHkA5jQAAAAAaYSGa1eNsS9e-idGyLnvssJzybE&scisig=AHkA5jQAAAAAaYSGa4F-P4rCtnWNt4xsjUq0zGQ&scisf=4&ct=citation&cd=-1&hl=en"
+//                 target="_blank"
+//                 rel="noopener noreferrer"
+//                 className="flex items-center text-academic-blue hover:text-blue-700 transition-colors duration-200"
+//               >
+//                 <Code className="w-4 h-4 mr-1" />
+//                 BibTeX
+//               </a>
+//             </div>
+//           </div>
+//
+//           {/* Preprint - GETAP */}
+//           <div className="bg-yellow-50 dark:bg-yellow-900/10 border-l-4 border-yellow-400 dark:border-yellow-600 p-8 rounded-r-lg">
+//
+//             {/* CHANGED (29 Dec 2026): title and full author list corrected to match the preprint / CV */}
+//             <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+//               Testing for Gene–Environment (G×E) Interaction Using P-value Aggregation
+//               Identifies Many G×E Loci
+//             </h2>
+//
+//             <p className="text-academic-gray dark:text-gray-400 mb-2">
+//               <span className="font-medium">Saurabh Mishra</span>, R. R. Patra, A. S. Reddy,
+//               Abhijit Mandal, Arunabha Majumdar
+//             </p>
+//
+//             <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+//               <em>bioRxiv (2026), under review</em>
+//             </p>
+//
+//             {/* Preprint badge */}
+//             <span className="inline-block px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300 text-xs rounded-full mb-4">
+//               Preprint
+//             </span>
+//
+//             <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
+//               GETAP is a genome-wide G×E test that combines tests under additive, dominant
+//               and recessive genetic models by Cauchy p-value aggregation, so that power is
+//               retained when the true genetic model is not additive. In UK Biobank, GETAP
+//               identified 82 independent G×E loci for HbA1c with cumulative smoking exposure
+//               at 5% FDR, compared with 24 loci for the standard additive-model test.
+//             </p>
+//
+//             {/* Links */}
+//             <div className="flex flex-wrap gap-6 text-sm">
+//               <a
+//                 href="https://doi.org/10.64898/2026.02.24.707798"
+//                 target="_blank"
+//                 rel="noopener noreferrer"
+//                 className="flex items-center text-academic-blue hover:text-blue-700 transition-colors duration-200"
+//               >
+//                 <ExternalLink className="w-4 h-4 mr-1" />
+//                 bioRxiv
+//               </a>
+//             </div>
+//           </div>
+//
+//           {/* ADDED (29 Dec 2026): vQTL manuscript (under revision, from CV) */}
+//           <div className="bg-yellow-50 dark:bg-yellow-900/10 border-l-4 border-yellow-400 dark:border-yellow-600 p-8 rounded-r-lg">
+//
+//             <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+//               Variance Quantitative Trait Loci in Human Genetics: A Framework for
+//               Gene–Environment Interaction and Phenotypic Plasticity
+//             </h2>
+//
+//             <p className="text-academic-gray dark:text-gray-400 mb-2">
+//               <span className="font-medium">Saurabh Mishra</span>, Arunabha Majumdar
+//             </p>
+//
+//             <span className="inline-block px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300 text-xs rounded-full mb-4">
+//               Under revision
+//             </span>
+//
+//             <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+//               A framework paper on variance QTLs (vQTLs) in human genetics, relating them to
+//               G×E interaction and phenotypic plasticity.
+//             </p>
+//           </div>
+//
+//         </section>
+//
+//         {/* External Profiles */}
+//         {/* CHANGED: Added dark:bg-gray-800 */}
+//         <section className="mt-16 bg-academic-light dark:bg-gray-800 rounded-xl p-8">
+//           {/* CHANGED: Added dark:text-gray-100 */}
+//           <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-6">
+//             Academic Profiles
+//           </h2>
+//
+//           <div className="grid md:grid-cols-2 gap-6">
+//             {/* CHANGED: Added dark:bg-gray-700 dark:border-gray-600 */}
+//             <a
+//               href="https://scholar.google.com/citations?user=QgB8MKAAAAAJ&hl=en"
+//               target="_blank"
+//               rel="noopener noreferrer"
+//               className="flex items-center p-4 bg-white dark:bg-gray-700 border dark:border-gray-600 rounded-lg hover:shadow-md transition-shadow duration-200"
+//             >
+//               <ExternalLink className="w-6 h-6 text-blue-600 mr-4" />
+//               <div>
+//                 {/* CHANGED: Added dark:text-gray-100 */}
+//                 <h3 className="font-semibold text-gray-900 dark:text-gray-100">Google Scholar</h3>
+//                 {/* CHANGED: Added dark:text-gray-300 */}
+//                 <p className="text-gray-600 dark:text-gray-300 text-sm">
+//                   Citation metrics and publications
+//                 </p>
+//               </div>
+//             </a>
+//
+//             <a
+//               href="https://orcid.org/0009-0001-3832-4305"
+//               target="_blank"
+//               rel="noopener noreferrer"
+//               className="flex items-center p-4 bg-white dark:bg-gray-700 border dark:border-gray-600 rounded-lg hover:shadow-md transition-shadow duration-200"
+//             >
+//               <ExternalLink className="w-6 h-6 text-green-600 mr-4" />
+//               <div>
+//                 <h3 className="font-semibold text-gray-900 dark:text-gray-100">ORCID</h3>
+//                 <p className="text-gray-600 dark:text-gray-300 text-sm">
+//                   Persistent researcher identifier
+//                 </p>
+//               </div>
+//             </a>
+//           </div>
+//         </section>
+//
+//       </div>
+//     </div>
+//   );
+// }
 
 
 // import { ExternalLink, Download, Code, Database } from "lucide-react";
