@@ -26,7 +26,8 @@ const MAX_Y = 12; // -log10(p) at the top of the plot
 const SIG = 7.3; // genome-wide significance, -log10(5e-8)
 
 // Chromosomes with a simulated association peak: chromosome -> peak height
-const PEAKS: Record<number, number> = { 3: 9.6, 9: 11.2, 16: 8.4, 19: 6.4 };
+// (kept away from chromosomes 1–6, which sit under the profile photo in the cover banner)
+const PEAKS: Record<number, number> = { 9: 9.6, 13: 11.2, 17: 8.4, 21: 6.4 };
 
 type Pt = { x: number; y: number; chr: number; hit: boolean; delay: number };
 
@@ -76,12 +77,18 @@ function simulate(): Pt[] {
   return pts;
 }
 
-export default function ManhattanHero() {
+type Props = {
+  /** "inline" = normal figure; "cover" = fills its (relatively positioned) parent like a banner image */
+  variant?: "inline" | "cover";
+};
+
+export default function ManhattanHero({ variant = "inline" }: Props) {
   const points = useMemo(simulate, []);
   const sigY = HEIGHT - PAD_BOTTOM - (SIG / MAX_Y) * (HEIGHT - PAD_BOTTOM - 6);
+  const cover = variant === "cover";
 
   return (
-    <figure className="w-full">
+    <figure className={cover ? "absolute inset-0 m-0" : "w-full"} aria-hidden={cover || undefined}>
       <style>{`
         @keyframes mh-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
         .mh-pt { animation: mh-rise 700ms cubic-bezier(.2,.7,.2,1) both; transform-box: fill-box; }
@@ -89,7 +96,9 @@ export default function ManhattanHero() {
       `}</style>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="w-full h-auto"
+        className={cover ? "w-full h-full" : "w-full h-auto"}
+        // In cover mode, fill the banner and crop the sides on narrow screens (like a background image)
+        preserveAspectRatio={cover ? "xMidYMax slice" : "xMidYMid meet"}
         role="img"
         aria-label="Illustration of a Manhattan plot from a genome-wide association scan"
       >

@@ -68,7 +68,7 @@ const PUBLICATIONS: Pub[] = [
     ],
   },
   {
-    year: "—",
+    year: "2026",
     title: "Variance quantitative trait loci in human genetics: a framework for gene–environment interaction and phenotypic plasticity",
     authors: "Mishra S, Majumdar A",
     venue: "Manuscript",
@@ -133,28 +133,38 @@ export default function Home() {
     <div className="bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300">
       {/* ================= HERO ================= */}
       <section className="bg-gradient-to-b from-slate-50 to-white dark:from-gray-900 dark:to-gray-900">
-        <div className="max-w-5xl mx-auto px-6 pt-14 md:pt-20 pb-6">
+        <div className="max-w-5xl mx-auto px-6 pt-8 md:pt-10 pb-10">
+          {/* Cover banner with the animated Manhattan plot (LinkedIn-style background) */}
+          <div
+            className="relative h-32 sm:h-40 md:h-52 rounded-2xl overflow-hidden bg-gradient-to-br from-[#e8f0fa] via-[#f3f7fc] to-white dark:from-gray-800 dark:via-gray-800/70 dark:to-gray-900 ring-1 ring-[#003366]/10 dark:ring-white/5"
+            title="Illustrative genome-wide scan: each point is a genetic variant; points above the dashed line reach genome-wide significance."
+          >
+            <div className="absolute inset-x-4 md:inset-x-8 top-3 bottom-0 opacity-90">
+              <ManhattanHero variant="cover" />
+            </div>
+          </div>
+
           <Reveal>
-            <div className="grid md:grid-cols-[200px_1fr] gap-8 md:gap-12 items-center">
+            <div className="grid md:grid-cols-[200px_1fr] gap-6 md:gap-10 px-2 md:px-6">
               <img
                 src="./PhotoForWebsite.jpg"
                 alt="Saurabh Mishra"
-                className="w-40 h-40 md:w-[200px] md:h-[200px] rounded-full object-cover mx-auto shadow-md ring-4 ring-white dark:ring-gray-800"
+                className="relative z-10 -mt-14 sm:-mt-16 md:-mt-24 w-28 h-28 sm:w-32 sm:h-32 md:w-[184px] md:h-[184px] rounded-full object-cover shadow-lg ring-4 ring-white dark:ring-gray-900"
                 data-testid="img-profile"
               />
 
-              <div className="text-center md:text-left">
-                <p className="text-xs uppercase tracking-[0.18em] text-[#003366] dark:text-sky-300 font-semibold mb-3">
-                  Statistical genetics · IIT Hyderabad
-                </p>
-                <h1 className="font-display text-4xl md:text-5xl font-semibold text-gray-900 dark:text-gray-50 tracking-tight" data-testid="text-name">
+              <div className="md:pt-6">
+                <h1 className="font-display text-[2rem] leading-tight sm:text-4xl md:text-5xl font-semibold text-gray-900 dark:text-gray-50 tracking-tight" data-testid="text-name">
                   Saurabh Mishra
                 </h1>
-                <p className="mt-2 text-lg md:text-xl text-gray-600 dark:text-gray-400" data-testid="text-title">
+                <p className="mt-2 text-lg md:text-xl text-gray-700 dark:text-gray-300" data-testid="text-title">
                   PhD Candidate in Statistical Genetics
                 </p>
+                <p className="mt-1 text-sm md:text-base text-gray-500 dark:text-gray-400">
+                  Department of Mathematics · IIT Hyderabad
+                </p>
 
-                <p className="mt-5 text-[1.05rem] leading-8 max-w-2xl mx-auto md:mx-0" data-testid="text-bio">
+                <p className="mt-5 text-base md:text-[1.05rem] leading-7 md:leading-8 max-w-2xl" data-testid="text-bio">
                   I develop statistical methods for detecting{" "}
                   <span className="text-gray-900 dark:text-gray-100 font-medium">gene–environment (G×E) interaction</span>{" "}
                   in complex traits, evaluated by simulation and applied to UK Biobank data. Current work
@@ -170,7 +180,7 @@ export default function Home() {
                 </div>
 
                 {/* Actions */}
-                <div className="mt-7 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                <div className="mt-7 flex flex-wrap items-center gap-3">
                   <a
                     href={CV_URL}
                     target="_blank"
@@ -203,14 +213,6 @@ export default function Home() {
               </div>
             </div>
           </Reveal>
-
-          {/* Signature visual */}
-          <div className="mt-12 md:mt-14">
-            <ManhattanHero />
-            <p className="mt-2 text-xs text-gray-400 dark:text-gray-500 text-center">
-              Illustrative genome-wide scan: each point is a genetic variant; points above the dashed line reach genome-wide significance.
-            </p>
-          </div>
         </div>
       </section>
 
