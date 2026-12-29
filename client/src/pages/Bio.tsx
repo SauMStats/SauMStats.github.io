@@ -73,7 +73,9 @@ export default function Bio() {
                     {/* CHANGED: Added dark:text-gray-300 */}
                     <p className="text-gray-600 dark:text-gray-300 text-sm mt-2">
                       {/* Dissertation: "Advanced Statistical Methods for Genome-Wide Association Studies and Gene-Environment Interactions" */}
-                      Thesis (tentative): <em>Statistical Methods for Detecting Gene–Environment Interactions: Multi-Phenotype, Robust and Variance-Based Approaches</em>. Advisor: Dr. Arunabha Majumdar.
+                      Thesis: <em>Statistical Methods for Detecting Gene–Environment Interactions: Multi-Phenotype, Robust and Variance-Based Approaches</em>
+                      <br />
+                      Advisor: Dr. Arunabha Majumdar
                     </p>
                   </div>
                 </div>

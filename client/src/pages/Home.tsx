@@ -25,7 +25,8 @@ export default function Home() {
             {/* CHANGED: Added dark:text-gray-400 */}
             <p className="text-xl md:text-2xl text-academic-gray dark:text-gray-400 mb-8 font-light" data-testid="text-title">
               {/* PhD Student in Mathematics | Biostatistics Researcher */}
-              PhD Candidate in Statistical Genetics | Gene–Environment Interaction
+              {/* CHANGED (29 Dec 2026): affiliation instead of repeating the research topic (already in the line below) */}
+              PhD Candidate in Statistical Genetics · IIT Hyderabad
             </p>
             {/* CHANGED: Added dark:text-gray-300 */}
             <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto leading-relaxed" data-testid="text-bio">

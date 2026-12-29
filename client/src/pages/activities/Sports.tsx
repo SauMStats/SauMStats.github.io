@@ -70,15 +70,20 @@ export default function Sports() {
               <div className="space-y-4 text-sm text-gray-600 dark:text-gray-300">
                 <div className="flex justify-between">
                   <span>🏋️ Squat</span>
-                  <span className="font-semibold text-academic-blue">110 kg</span>
+                  <span className="font-semibold text-academic-blue">130 kg</span>
                 </div>
                 <div className="flex justify-between">
                   <span>💪 Bench Press</span>
-                  <span className="font-semibold text-academic-blue">85 kg</span>
+                  <span className="font-semibold text-academic-blue">95 kg</span>
                 </div>
                 <div className="flex justify-between">
                   <span>🔩 Deadlift</span>
-                  <span className="font-semibold text-academic-blue">140 kg</span>
+                  <span className="font-semibold text-academic-blue">160 kg</span>
+                </div>
+                {/* ADDED (29 Dec 2026): body weight */}
+                <div className="flex justify-between pt-3 border-t border-gray-200 dark:border-gray-700">
+                  <span>⚖️ Body weight</span>
+                  <span className="font-semibold text-academic-blue">75 kg</span>
                 </div>
               </div>
             </div>
