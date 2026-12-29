@@ -4,6 +4,7 @@ slug: "test-post-file-based-blog"
 publishedAt: "2024-02-11"
 tags: [Test, System]
 excerpt: "Testing the new file-based blog system."
+draft: true
 ---
 
 # Hello from Markdown!

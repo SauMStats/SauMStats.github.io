@@ -19,6 +19,7 @@ interface BlogPost {
   seriesTitle?: string;
   pdf?: string;
   pdfs?: Array<{ title: string; filename: string }>;
+  draft?: boolean;
   _filePath?: string;
   _assetsPath?: string;
 }
@@ -84,7 +85,8 @@ function loadMarkdownPosts(): BlogPost[] {
       } else if (stat.isFile() && item.endsWith('.md')) {
         try {
           const post = parseMarkdownFile(fullPath, relativePath, item);
-          if (post) {
+          // ADDED (29 Dec 2026): posts with `draft: true` in frontmatter are not published
+          if (post && !post.draft) {
             posts.push(post);
           }
         } catch (error) {
@@ -168,6 +170,7 @@ function parseMarkdownFile(filePath: string, relativePath: string, fileName: str
       filename: frontmatter.pdf,
       path: `/assets/${frontmatter.pdf}`
     }] : undefined),
+    draft: frontmatter.draft === true,
     _filePath: filePath,
     _assetsPath: assetsPath
   };
