@@ -44,6 +44,19 @@ export default function markdownBlogPlugin(): Plugin {
       }
     },
 
+    // ADDED (29 Dec 2026): also reload when a post file is added or deleted
+    // (handleHotUpdate below only fires when an existing file changes)
+    configureServer(server) {
+      const reload = (file: string) => {
+        if (!(file.endsWith('.md') && file.includes('blog-content'))) return;
+        const module = server.moduleGraph.getModuleById(resolvedVirtualModuleId);
+        if (module) server.moduleGraph.invalidateModule(module);
+        server.ws.send({ type: 'full-reload', path: '*' });
+      };
+      server.watcher.on('add', reload);
+      server.watcher.on('unlink', reload);
+    },
+
     handleHotUpdate({ file, server }) {
       // Hot reload when markdown files change
       if (file.endsWith('.md') && file.includes('blog-content')) {
