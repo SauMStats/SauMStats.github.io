@@ -1,4 +1,4 @@
-import { Code, Github, ExternalLink, Download, Package } from "lucide-react";
+import { Github, Package } from "lucide-react";
 
 export default function Software() {
   return (
@@ -37,8 +37,7 @@ export default function Software() {
               </div>
               
               <p className="text-gray-600 dark:text-gray-300 mb-4 leading-relaxed">
-                Statistical methods for testing gene-environment interactions in genome-wide association studies using
-                 multi-phenotype joint testing of main genetic and GxE effects.
+                R package for multi-phenotype joint testing of genetic main and G×E interaction effects.
               </p>
               
               <div className="flex flex-wrap gap-2 mb-4">
@@ -125,62 +124,9 @@ library(MvGGE)`}</code>
         </section>
 
 
-        {/* Code Repositories */}
-        <section className="mt-12 mb-16">
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-8">
-            Code Repositories
-          </h2>
-          
-          <div className="grid md:grid-cols-2 gap-6">
-            {/* Example Repository 1 */}
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
-              <div className="flex items-center mb-3">
-                <Code className="w-5 h-5 text-blue-600 mr-2" />
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                  GWAS-Pipeline
-                </h3>
-              </div>
-              <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">
-                Complete pipeline for genome-wide association analysis including quality control, 
-                population stratification, and association testing.
-              </p>
-              <a
-                href="https://saumstats.github.io/saurabhmishra/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 text-sm"
-              >
-                <Github className="w-4 h-4 mr-1" />
-                View on GitHub
-              </a>
-            </div>
-
-            {/* Example Repository 2 */}
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
-              <div className="flex items-center mb-3">
-                <Code className="w-5 h-5 text-blue-600 mr-2" />
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                  TWAS-Tools
-                </h3>
-              </div>
-              <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">
-                Transcriptome-wide association study tools for integrating gene expression 
-                data with GWAS summary statistics.
-              </p>
-              <a
-                href="https://saumstats.github.io/saurabhmishra/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 text-sm"
-              >
-                <Github className="w-4 h-4 mr-1" />
-                View on GitHub
-              </a>
-            </div>
-
-            {/* Add more repositories here */}
-          </div>
-        </section>
+        {/* REMOVED (29 Dec 2026): placeholder "GWAS-Pipeline" and "TWAS-Tools" cards — links did not go to GitHub.
+            Add real repositories here when they are public. */}
+        <div className="mb-16" />
 
         {/* Contributing Section */}
         {/* <section className="mt-16 text-center">
