@@ -106,21 +106,15 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import Home from "@/pages/Home";
 import Bio from "@/pages/Bio";
-import ResearchGroup from "@/pages/research/Group";
 import Talks from "@/pages/research/Talks";
 import Publications from "@/pages/research/Publications";
-import Collaborators from "@/pages/research/Collaborators";
 import Software from "@/pages/research/Software"; // ← ADDED: Import Software component
-import Courses from "@/pages/teaching/Courses";
 import TA from "@/pages/teaching/TA";
 import Sports from "@/pages/activities/Sports";
-import Movies from "@/pages/activities/Movies";
-import Books from "@/pages/activities/Books";
-import Exercise from "@/pages/activities/Exercise";
 import Blog from "@/pages/Blog";
 import BlogPost from "@/components/BlogPost";
 import Contact from "@/pages/Contact";
-import Gallery from "@/pages/activities/Gallery";
+// REMOVED (29 Dec 2026): template pages Group, Collaborators, Courses, Movies, Books, Exercise, Gallery, Admin
 import NotFound from "@/pages/not-found";
 import "katex/dist/katex.min.css";
 import "@/blog.css";
@@ -133,18 +127,11 @@ function AppRoutes() {
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/bio" component={Bio} />
-          <Route path="/research/group" component={ResearchGroup} />
           <Route path="/research/talks" component={Talks} />
           <Route path="/research/publications" component={Publications} />
           <Route path="/research/software" component={Software} /> {/* ← ADDED: Software route */}
-          <Route path="/research/collaborators" component={Collaborators} />
-          <Route path="/teaching/courses" component={Courses} />
           <Route path="/teaching/ta" component={TA} />
           <Route path="/activities/sports" component={Sports} />
-          <Route path="/activities/movies" component={Movies} />
-          <Route path="/activities/books" component={Books} />
-          <Route path="/activities/exercise" component={Exercise} />
-          <Route path="/activities/gallery" component={Gallery} />
           <Route path="/blog" component={Blog} />
           <Route path="/blog/:slug" component={BlogPost} />
           <Route path="/contact" component={Contact} />
