@@ -640,9 +640,9 @@ export default function BlogPost() {
               <div className="flex-1">
                 <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">About the Author</h3>
                 <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-                  Saurabh Mishra is a PhD student in Mathematics working in statistical genetics, 
-                  genome-wide association studies (GWAS), transcriptome-wide association studies (TWAS), 
-                  and gene–environment interactions.
+                  Saurabh Mishra is a PhD candidate in Statistical Genetics at IIT Hyderabad, working on
+                  statistical methods for gene–environment interaction, multi-phenotype association
+                  testing and transcriptome-wide association studies (TWAS).
                 </p>
                 <Link href="/bio">
                   <a className="inline-flex items-center text-blue-600 dark:text-blue-400 font-medium hover:text-blue-700 dark:hover:text-blue-300 transition-colors duration-200 group" data-testid="link-author-bio">

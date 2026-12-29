@@ -45,14 +45,12 @@ export default function Bio() {
               {/* CHANGED: Added dark:text-gray-100 */}
               <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-4">Background</h2>
               {/* CHANGED: Added dark:text-gray-300 */}
+              {/* CHANGED (29 Dec 2026): rewritten from the CV Research Profile; degree = PhD in Statistical Genetics */}
               <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
-                I am a PhD student in Mathematics at IIT Hyderabad, specializing in biostatistics and statistical genetics. My research focuses on developing advanced statistical methods for genome-wide association studies (GWAS) and transcriptome-wide association studies (TWAS), with particular emphasis on gene-environment interactions in complex traits.
-              </p>
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
-                My interdisciplinary approach combines mathematical rigor with computational biology to address fundamental questions in genetics and genomics. I work on developing novel statistical frameworks for analyzing large-scale biological datasets and understanding the genetic architecture of complex diseases.
+                I am a PhD candidate in Statistical Genetics at IIT Hyderabad, advised by Dr. Arunabha Majumdar; thesis submission is expected by March 2027. My doctoral work develops statistical methods for detecting gene–environment (G×E) interaction: a multi-phenotype joint test of genetic main and G×E effects (<em>Statistics in Medicine</em>, 2025; R package MvGGE), and GETAP, a G×E test that combines p-values across genetic models (bioRxiv, under review).
               </p>
               <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                I am passionate about translating theoretical advances in biostatistics into practical tools that can advance our understanding of human genetics and contribute to precision medicine initiatives.
+                The methods are evaluated by simulation and applied to UK Biobank data on the DNAnexus Research Analysis Platform. Current work includes extending MvGGE to multiple environmental exposures and improving methods for multi-ancestry transcriptome-wide association studies (TWAS); a framework paper on variance QTLs (vQTLs) is under revision.
               </p>
             </div>
 
@@ -64,7 +62,7 @@ export default function Bio() {
                   <GraduationCap className="w-6 h-6 text-academic-blue mt-1" />
                   <div>
                     {/* CHANGED: Added dark:text-gray-100 */}
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">PhD in Mathematics (Statistical Genetics)</h3>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">PhD in Statistical Genetics</h3>
                     {/* CHANGED: Added dark:text-gray-400 */}
                     <p className="text-academic-gray dark:text-gray-400">Indian Institute of Technology Hyderabad (IIT Hyderabad)</p>
                     {/* CHANGED: Added dark:text-gray-500 */}
@@ -75,7 +73,7 @@ export default function Bio() {
                     {/* CHANGED: Added dark:text-gray-300 */}
                     <p className="text-gray-600 dark:text-gray-300 text-sm mt-2">
                       {/* Dissertation: "Advanced Statistical Methods for Genome-Wide Association Studies and Gene-Environment Interactions" */}
-                      Research focus: Statistical genetics, gene–environment interactions, and multivariate methods for GWAS and TWAS.
+                      Thesis (tentative): <em>Statistical Methods for Detecting Gene–Environment Interactions: Multi-Phenotype, Robust and Variance-Based Approaches</em>. Advisor: Dr. Arunabha Majumdar.
                     </p>
                   </div>
                 </div>
@@ -83,30 +81,24 @@ export default function Bio() {
                 <div className="flex items-start space-x-4">
                   <GraduationCap className="w-6 h-6 text-academic-blue mt-1" />
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Master of Science in Statistics</h3>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">M.Sc. in Mathematical Statistics</h3>
                     <p className="text-academic-gray dark:text-gray-400">University of Lucknow</p>
                     <div className="flex items-center text-sm text-gray-500 dark:text-gray-500 mt-1">
                       <Calendar className="w-4 h-4 mr-1" />
                       <span>2018 - 2020</span>
                     </div>
-                    <p className="text-gray-600 dark:text-gray-300 text-sm mt-2">
-                      Focus: Mathematical Statistics
-                    </p>
                   </div>
                 </div>
 
                 <div className="flex items-start space-x-4">
                   <GraduationCap className="w-6 h-6 text-academic-blue mt-1" />
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Bachelor of Science</h3>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">B.Sc. in Mathematics &amp; Statistics</h3>
                     <p className="text-academic-gray dark:text-gray-400">University of Lucknow</p>
                     <div className="flex items-center text-sm text-gray-500 dark:text-gray-500 mt-1">
                       <Calendar className="w-4 h-4 mr-1" />
                       <span>2015 - 2018</span>
                     </div>
-                    <p className="text-gray-600 dark:text-gray-300 text-sm mt-2">
-                      Mathematics and Statistics
-                    </p>
                   </div>
                 </div>
               </div>
