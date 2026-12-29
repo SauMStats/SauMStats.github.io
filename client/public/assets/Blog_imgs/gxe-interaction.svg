@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" font-family="Inter, Helvetica, Arial, sans-serif">
+  <!-- Background card (keeps the figure readable in dark mode) -->
+  <rect width="880" height="400" rx="12" fill="#ffffff"/>
+
+  <!-- ================= Panel A: no interaction ================= -->
+  <text x="235" y="36" text-anchor="middle" font-size="17" font-weight="600" fill="#1a1a1a">(A) No G×E interaction</text>
+  <text x="235" y="56" text-anchor="middle" font-size="13" fill="#555">Genetic effect is the same in both environments</text>
+
+  <!-- axes -->
+  <line x1="80" y1="320" x2="400" y2="320" stroke="#333" stroke-width="1.5"/>
+  <line x1="80" y1="80"  x2="80"  y2="320" stroke="#333" stroke-width="1.5"/>
+  <text x="140" y="342" text-anchor="middle" font-size="13" fill="#333">Unexposed</text>
+  <text x="340" y="342" text-anchor="middle" font-size="13" fill="#333">Exposed</text>
+  <text x="240" y="368" text-anchor="middle" font-size="13" fill="#333">Environment (E)</text>
+  <text x="40" y="200" text-anchor="middle" font-size="13" fill="#333" transform="rotate(-90 40 200)">Mean phenotype E[Y]</text>
+
+  <!-- lines: parallel -->
+  <g stroke-width="3" fill="none">
+    <line x1="140" y1="254" x2="340" y2="210" stroke="#9cc0e6"/>
+    <line x1="140" y1="232" x2="340" y2="188" stroke="#3b7dc4"/>
+    <line x1="140" y1="210" x2="340" y2="166" stroke="#003366"/>
+  </g>
+  <g>
+    <circle cx="140" cy="254" r="5" fill="#9cc0e6"/><circle cx="340" cy="210" r="5" fill="#9cc0e6"/>
+    <circle cx="140" cy="232" r="5" fill="#3b7dc4"/><circle cx="340" cy="188" r="5" fill="#3b7dc4"/>
+    <circle cx="140" cy="210" r="5" fill="#003366"/><circle cx="340" cy="166" r="5" fill="#003366"/>
+  </g>
+
+  <!-- ================= Panel B: interaction ================= -->
+  <text x="665" y="36" text-anchor="middle" font-size="17" font-weight="600" fill="#1a1a1a">(B) G×E interaction</text>
+  <text x="665" y="56" text-anchor="middle" font-size="13" fill="#555">Genetic effect grows with exposure</text>
+
+  <line x1="510" y1="320" x2="830" y2="320" stroke="#333" stroke-width="1.5"/>
+  <line x1="510" y1="80"  x2="510" y2="320" stroke="#333" stroke-width="1.5"/>
+  <text x="570" y="342" text-anchor="middle" font-size="13" fill="#333">Unexposed</text>
+  <text x="770" y="342" text-anchor="middle" font-size="13" fill="#333">Exposed</text>
+  <text x="670" y="368" text-anchor="middle" font-size="13" fill="#333">Environment (E)</text>
+  <text x="470" y="200" text-anchor="middle" font-size="13" fill="#333" transform="rotate(-90 470 200)">Mean phenotype E[Y]</text>
+
+  <!-- lines: diverging -->
+  <g stroke-width="3" fill="none">
+    <line x1="570" y1="254" x2="770" y2="232" stroke="#9cc0e6"/>
+    <line x1="570" y1="232" x2="770" y2="177" stroke="#3b7dc4"/>
+    <line x1="570" y1="210" x2="770" y2="122" stroke="#003366"/>
+  </g>
+  <g>
+    <circle cx="570" cy="254" r="5" fill="#9cc0e6"/><circle cx="770" cy="232" r="5" fill="#9cc0e6"/>
+    <circle cx="570" cy="232" r="5" fill="#3b7dc4"/><circle cx="770" cy="177" r="5" fill="#3b7dc4"/>
+    <circle cx="570" cy="210" r="5" fill="#003366"/><circle cx="770" cy="122" r="5" fill="#003366"/>
+  </g>
+  <!-- bracket showing larger genetic effect when exposed -->
+  <line x1="800" y1="122" x2="800" y2="232" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="808" y="182" font-size="12" fill="#c0392b">larger</text>
+  <text x="808" y="197" font-size="12" fill="#c0392b">gap</text>
+
+  <!-- ================= Legend ================= -->
+  <g font-size="13" fill="#333">
+    <line x1="250" y1="388" x2="276" y2="388" stroke="#9cc0e6" stroke-width="3"/>
+    <text x="282" y="392">G = 0 (no risk allele)</text>
+    <line x1="430" y1="388" x2="456" y2="388" stroke="#3b7dc4" stroke-width="3"/>
+    <text x="462" y="392">G = 1</text>
+    <line x1="520" y1="388" x2="546" y2="388" stroke="#003366" stroke-width="3"/>
+    <text x="552" y="392">G = 2</text>
+  </g>
+</svg>

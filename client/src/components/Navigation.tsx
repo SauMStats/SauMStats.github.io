@@ -142,14 +142,14 @@ export default function Navigation() {
               </div>
             </div>
 
-            {/* HIDDEN (29 Dec 2026): Blog link hidden until the first real post is ready */}
-            {/* <Link
+            {/* RESTORED (29 Dec 2026): first real post (G×E introduction) added */}
+            <Link
               href="/blog"
               className={`nav-link ${isActive('/blog') ? 'text-academic-blue' : ''}`}
               data-testid="link-blog"
             >
               Blog
-            </Link> */}
+            </Link>
             <Link 
               href="/contact" 
               className={`nav-link ${isActive('/contact') ? 'text-academic-blue' : ''}`}
@@ -286,10 +286,10 @@ export default function Navigation() {
                 )}
               </div>
 
-              {/* HIDDEN (29 Dec 2026): Blog link hidden until the first real post is ready */}
-              {/* <Link href="/blog" onClick={closeMobileMenu} className="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-academic-blue hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md transition-colors duration-200" data-testid="mobile-link-blog">
+              {/* RESTORED (29 Dec 2026): first real post (G×E introduction) added */}
+              <Link href="/blog" onClick={closeMobileMenu} className="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-academic-blue hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md transition-colors duration-200" data-testid="mobile-link-blog">
                 Blog
-              </Link> */}
+              </Link>
               <Link href="/contact" onClick={closeMobileMenu} className="block px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-academic-blue hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md transition-colors duration-200" data-testid="mobile-link-contact">
                 Contact
               </Link>
