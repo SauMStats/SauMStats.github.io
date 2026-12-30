@@ -24,9 +24,11 @@ const TALKS: Talk[] = [
   {
     date: "2026-06-13",
     when: "June 13–16",
+    title: "Testing for Gene–Environment (G×E) Interaction Using p-Value Aggregation Identifies Many G×E Loci", // ADDED (30 Dec 2026)
     event: "European Society of Human Genetics (ESHG) Conference 2026",
     place: "Gothenburg, Sweden",
     type: "Poster",
+    paper: GETAP, // ADDED (30 Dec 2026)
   },
   {
     date: "2026-05-18",
