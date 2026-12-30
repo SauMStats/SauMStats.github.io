@@ -237,7 +237,8 @@ export default function Sports() {
           <div className="grid md:grid-cols-2 gap-5">
             {SPORTS.map((s, i) => (
               <Reveal key={s.name} delay={(i % 2) * 0.08}>
-                <div className={CARD + (s.highlight ? " border-l-4 border-l-[#003366] dark:border-l-sky-400" : "")}>
+                {/* CHANGED (30 Dec 2026): no highlight edge on Table Tennis, so all four cards match */}
+                <div className={CARD}>
                   <div className="flex items-center gap-3 mb-4">
                     <IconBadge Icon={s.Icon} />
                     <h3 className="font-display text-lg font-semibold text-gray-900 dark:text-gray-100">{s.name}</h3>
