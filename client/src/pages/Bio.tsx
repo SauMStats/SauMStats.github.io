@@ -51,7 +51,12 @@ const AWARDS = [
   "CSIR-UGC NET (Mathematical Sciences), All India Rank 105",
 ];
 
-const TOOLS = "R, Python, PLINK, REGENIE, GCTA, UK Biobank Research Analysis Platform (DNAnexus), HPC";
+// CHANGED (30 Dec 2026): split into three short lines; added statistical learning and AI tools
+const TOOLS: [string, string][] = [
+  ["Computing", "R, Python, PLINK, REGENIE, GCTA, UK Biobank Research Analysis Platform (DNAnexus), HPC"],
+  ["Statistical learning", "Penalized regression, cross-validation"],
+  ["AI tools", "Claude Code, GitHub Copilot and agentic AI workflows for R/Python development, with all outputs tested and verified"],
+];
 
 function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
   const reduce = useReducedMotion();
@@ -221,7 +226,14 @@ export default function Bio() {
             <section>
               <Reveal>
                 <SectionTitle>Methods &amp; tools</SectionTitle>
-                <p className="text-[0.97rem] leading-relaxed text-gray-700 dark:text-gray-300">{TOOLS}</p>
+                <dl className="space-y-3 text-[0.97rem] leading-relaxed">
+                  {TOOLS.map(([k, v]) => (
+                    <div key={k} className="grid sm:grid-cols-[10rem_minmax(0,1fr)] gap-x-4">
+                      <dt className="text-sm font-medium text-gray-500 dark:text-gray-400 sm:pt-0.5">{k}</dt>
+                      <dd className="text-gray-700 dark:text-gray-300">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
               </Reveal>
             </section>
 

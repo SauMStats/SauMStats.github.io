@@ -150,10 +150,11 @@ export default function Software() {
               <CodeBlock label="R" code={INSTALL} />
             </div>
 
+            {/* HIDDEN (30 Dec 2026): quick example commented out on request
             <div className="mt-8">
               <SubTitle>Quick example</SubTitle>
               <CodeBlock label="R" code={EXAMPLE} />
-            </div>
+            </div> */}
 
             <div className="mt-8">
               <SubTitle>Cite</SubTitle>
