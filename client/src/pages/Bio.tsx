@@ -41,7 +41,7 @@ const INTERESTS = [
   "Multi-phenotype association testing",
   "vQTLs and phenotypic plasticity",
   "Robust genome-wide testing",
-  "Multi-ancestry TWAS",
+  "TWAS", // CHANGED (30 Dec 2026): was "Multi-ancestry TWAS"
   "Biobank-scale genetic analysis",
 ];
 
@@ -55,7 +55,7 @@ const AWARDS = [
 const TOOLS: [string, string][] = [
   ["Computing", "R, Python, PLINK, REGENIE, GCTA, UK Biobank Research Analysis Platform (DNAnexus), HPC"],
   ["Statistical learning", "Penalized regression, cross-validation"],
-  ["AI tools", "Claude Code, GitHub Copilot and agentic AI workflows for R/Python development, with all outputs tested and verified"],
+  ["AI tools", "Claude Code, GitHub Copilot and agentic AI workflows for R/Python development"], // CHANGED (30 Dec 2026): shortened
 ];
 
 function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }) {

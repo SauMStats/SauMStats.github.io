@@ -42,8 +42,9 @@ const THEMES = [
   },
   {
     n: "04",
-    title: "Multi-ancestry TWAS",
-    text: "Improving transcriptome-wide association methods that combine gene expression data across ancestries.",
+    // CHANGED (30 Dec 2026): "Multi-ancestry TWAS" -> "TWAS"
+    title: "TWAS",
+    text: "Improving methods for transcriptome-wide association studies, which link genetically predicted gene expression to complex traits.",
   },
 ];
 
