@@ -12,7 +12,7 @@ type NavSection = { label: string; href?: string; section?: string; testId: stri
 
 const NAV: NavSection[] = [
   { label: "Home", href: "/", testId: "home" },
-  { label: "Bio", href: "/bio", testId: "bio" },
+  { label: "About", href: "/bio", testId: "bio" }, // CHANGED (30 Dec 2026): label matches the page title
   {
     label: "Research",
     section: "research",
