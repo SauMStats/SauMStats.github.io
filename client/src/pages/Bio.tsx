@@ -241,8 +241,9 @@ export default function Bio() {
               <Reveal>
                 <SectionTitle>Beyond research</SectionTitle>
                 <p className="text-[0.97rem] leading-relaxed text-gray-700 dark:text-gray-300">
-                  When the cluster queue is long, I am usually at the squat rack, the table-tennis table or the
-                  badminton court. Lifting teaches the same lesson as research: progress is slow, and it compounds.
+                  {/* CHANGED (30 Dec 2026): simpler wording */}
+                  Outside research, I spend most evenings in the gym or on the table-tennis and badminton courts.
+                  I also run and am learning to swim.
                 </p>
                 <Link
                   href="/activities/sports"

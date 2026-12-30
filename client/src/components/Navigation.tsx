@@ -75,7 +75,8 @@ export default function Navigation() {
               className="font-display text-xl font-semibold tracking-tight text-gray-900 dark:text-white hover:text-[#003366] dark:hover:text-sky-300 transition-colors duration-200"
               data-testid="link-logo"
             >
-              Saurabh Mishra
+              {/* CHANGED (30 Dec 2026): back to Devanagari logo; was "Saurabh Mishra" */}
+              सौरभ
             </Link>
           </div>
 
