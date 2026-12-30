@@ -88,7 +88,8 @@ const PUBLICATIONS: Pub[] = [
 
 const NEWS = [
   { date: "Jun 2026", text: "Poster at the European Society of Human Genetics (ESHG), Gothenburg." },
-  { date: "May 2026", text: "Invited talk at STATGEN 2026, Emory University, Atlanta." },
+  // CHANGED (30 Dec 2026): talk was not delivered (travel disruption), so state the invitation only
+  { date: "May 2026", text: "Invited to speak at STATGEN 2026, Emory University, Atlanta." },
   { date: "Feb 2026", text: "GETAP preprint posted on bioRxiv." },
   { date: "2025", text: "MvGGE paper published in Statistics in Medicine." },
   { date: "Dec 2024", text: "Contributed talk at the IISA Annual Conference." },
@@ -175,11 +176,14 @@ export default function Home() {
                 </p>
 
                 <p className="mt-5 text-base md:text-[1.05rem] leading-7 md:leading-8 max-w-2xl" data-testid="text-bio">
-                  I develop statistical methods for detecting{" "}
+                  {/* CHANGED (30 Dec 2026): new wording from user */}
+                  I am a PhD candidate in Statistical Genetics in the Department of Mathematics at IIT Hyderabad.
+                  My research focuses on developing statistical methods to detect{" "}
                   <span className="text-gray-900 dark:text-gray-100 font-medium">gene–environment (G×E) interactions</span>{" "}
-                  in complex traits: joint tests across correlated phenotypes and tests robust to the mode of
-                  inheritance, applied to UK Biobank data. My current work spans G×E with multiple environmental
-                  exposures, variance QTLs (vQTLs) and transcriptome-wide association studies (TWAS).
+                  in complex traits, including joint tests across correlated phenotypes and methods that are robust
+                  to different modes of genetic inheritance. I apply these methods to data from the UK Biobank. My
+                  broader research interests also include G×E interactions involving multiple environmental
+                  exposures, variance QTLs (vQTLs), and transcriptome-wide association studies (TWAS).
                 </p>
 
                 <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#003366]/[0.06] dark:bg-sky-400/10 px-3.5 py-1.5 text-sm text-[#003366] dark:text-sky-300 ring-1 ring-[#003366]/15 dark:ring-sky-400/20">

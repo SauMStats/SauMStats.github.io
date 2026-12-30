@@ -14,6 +14,7 @@ type Talk = {
   place: string;
   type: TalkType;
   paper?: { label: string; href: string };
+  note?: string; // ADDED (30 Dec 2026): short grey note, e.g. talk not delivered
 };
 
 const MVGGE = { label: "Paper", href: "https://doi.org/10.1002/sim.70253" };
@@ -33,6 +34,7 @@ const TALKS: Talk[] = [
     event: "STATGEN 2026: Conference on Statistics in Genomics and Genetics",
     place: "Emory University, Atlanta, USA",
     type: "Invited talk",
+    note: "Invited; unable to attend due to travel disruption.", // ADDED (30 Dec 2026)
   },
   {
     date: "2026-01-31",
@@ -125,6 +127,9 @@ export default function Talks() {
                           <p className="mt-1.5 text-sm text-gray-600 dark:text-gray-400">
                             {t.title ? `${t.event} · ${t.place}` : t.place}
                           </p>
+                          {t.note && (
+                            <p className="mt-1 text-sm italic text-gray-400 dark:text-gray-500">{t.note}</p>
+                          )}
                           {t.paper && (
                             <a
                               href={t.paper.href}
