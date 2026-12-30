@@ -51,7 +51,7 @@ const AWARDS = [
   "CSIR-UGC NET (Mathematical Sciences), All India Rank 105",
 ];
 
-const TOOLS = "R (package development), Python, PLINK, REGENIE, GCTA, UK Biobank Research Analysis Platform (DNAnexus), HPC";
+const TOOLS = "R, Python, PLINK, REGENIE, GCTA, UK Biobank Research Analysis Platform (DNAnexus), HPC";
 
 function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
   const reduce = useReducedMotion();
