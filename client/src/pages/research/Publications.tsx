@@ -23,7 +23,7 @@ const ME = "Saurabh Mishra";
 const PAPERS: Paper[] = [
   {
     year: "2025",
-    title: "A Multi-Phenotype Approach to Joint Testing of Main Genetic and Gene–Environment Interaction Effects",
+    title: "A multi-phenotype approach to joint testing of main genetic and gene–environment interaction effects",
     authors: [ME, "Arunabha Majumdar"],
     venue: "Statistics in Medicine 44(20–22), e70253",
     status: "Published",
@@ -49,7 +49,7 @@ const PAPERS: Paper[] = [
   },
   {
     year: "2026",
-    title: "Testing for Gene–Environment (G×E) Interaction Using P-value Aggregation Identifies Many G×E Loci",
+    title: "Testing for gene–environment (G×E) interaction using p-value aggregation identifies many G×E loci",
     authors: [ME, "R. R. Patra", "A. S. Reddy", "Abhijit Mandal", "Arunabha Majumdar"],
     venue: "bioRxiv (2026), under review",
     status: "Preprint",
@@ -71,7 +71,7 @@ const PAPERS: Paper[] = [
   },
   {
     year: "2026",
-    title: "Variance Quantitative Trait Loci in Human Genetics: A Framework for Gene–Environment Interaction and Phenotypic Plasticity",
+    title: "Variance quantitative trait loci in human genetics: a framework for gene–environment interaction and phenotypic plasticity",
     authors: [ME, "Arunabha Majumdar"],
     status: "Under revision",
     keyResult: "A framework relating variance QTLs (vQTLs) to G×E interaction and phenotypic plasticity.",

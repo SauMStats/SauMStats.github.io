@@ -52,19 +52,11 @@ type Pub = {
   title: string;
   authors: string; // your name is highlighted automatically
   venue: string;
-  status: "Published" | "Under review" | "Under revision";
+  status: "Published" | "Preprint" | "Under revision"; // CHANGED (30 Dec 2026): labels/colours match the Publications page
   links?: { label: string; href: string }[];
 };
 
 const PUBLICATIONS: Pub[] = [
-  {
-    year: "2026",
-    title: "Testing for gene–environment (G×E) interaction using p-value aggregation identifies many G×E loci",
-    authors: "Mishra S, Patra RR, Reddy AS, Mandal A, Majumdar A",
-    venue: "bioRxiv",
-    status: "Under review",
-    links: [{ label: "bioRxiv", href: "https://doi.org/10.64898/2026.02.24.707798" }],
-  },
   {
     year: "2025",
     title: "A multi-phenotype approach to joint testing of main genetic and gene–environment interaction effects",
@@ -75,6 +67,14 @@ const PUBLICATIONS: Pub[] = [
       { label: "DOI", href: "https://doi.org/10.1002/sim.70253" },
       { label: "Code", href: "https://github.com/SauMStats/MvGGE" },
     ],
+  },
+  {
+    year: "2026",
+    title: "Testing for gene–environment (G×E) interaction using p-value aggregation identifies many G×E loci",
+    authors: "Mishra S, Patra RR, Reddy AS, Mandal A, Majumdar A",
+    venue: "bioRxiv, under review",
+    status: "Preprint",
+    links: [{ label: "bioRxiv", href: "https://doi.org/10.64898/2026.02.24.707798" }],
   },
   {
     year: "2026",
@@ -132,9 +132,9 @@ function Authors({ text }: { text: string }) {
 }
 
 const STATUS_STYLE: Record<Pub["status"], string> = {
-  Published: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:ring-emerald-800",
-  "Under review": "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:ring-amber-800",
-  "Under revision": "bg-slate-50 text-slate-600 ring-slate-200 dark:bg-slate-800/40 dark:text-slate-300 dark:ring-slate-700",
+  Published: "bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:ring-blue-800",
+  Preprint: "bg-yellow-50 text-yellow-800 ring-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300 dark:ring-yellow-800",
+  "Under revision": "bg-yellow-50 text-yellow-800 ring-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300 dark:ring-yellow-800",
 };
 
 export default function Home() {
